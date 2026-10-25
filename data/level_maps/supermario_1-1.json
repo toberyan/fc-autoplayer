@@ -1,0 +1,103 @@
+{
+  "game": "Super Mario Bros.",
+  "level": "1-1",
+  "solver_max_world_x": 1556.0,
+  "solver_stats": {
+    "processed": 342,
+    "probes": 11,
+    "max_world_x": 1556.0,
+    "final_world_x": 1556.0,
+    "lives_start": 2,
+    "lives_final": 2,
+    "one_life": false,
+    "level_clear": false,
+    "failure": "no safe plan at wx=1556: {'candidate': 12, 'x': 0, 'y': 0, 'max_x': 239, 'world_x': 1280, 'max_world_x': 1556, 'lives': 1, 'min_lives': 1, 'lost_life': True, 'done': False, 'frames': 132}",
+    "elapsed_s": 63.81
+  },
+  "ground_spans": [
+    [
+      0,
+      1106
+    ],
+    [
+      1138,
+      1378
+    ],
+    [
+      1405,
+      1419
+    ],
+    [
+      1424,
+      1572
+    ]
+  ],
+  "pit_spans": [
+    [
+      1106,
+      1138
+    ],
+    [
+      1376,
+      1426
+    ]
+  ],
+  "pipe_spans": [
+    [
+      59,
+      72
+    ],
+    [
+      266,
+      272
+    ],
+    [
+      292,
+      297
+    ],
+    [
+      470,
+      473
+    ],
+    [
+      628,
+      633
+    ],
+    [
+      756,
+      761
+    ],
+    [
+      778,
+      782
+    ],
+    [
+      784,
+      791
+    ],
+    [
+      828,
+      837
+    ],
+    [
+      840,
+      842
+    ],
+    [
+      934,
+      937
+    ],
+    [
+      1037,
+      1041
+    ],
+    [
+      1060,
+      1062
+    ],
+    [
+      1548,
+      1563
+    ]
+  ]
+}

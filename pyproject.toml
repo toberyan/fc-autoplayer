@@ -14,7 +14,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-packages = ["fca", "fca.encode"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["fca*"]
 
 [tool.ruff]
 line-length = 100

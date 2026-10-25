@@ -18,14 +18,21 @@ TILE = 16  # FC 背景 tile 是 8px，但角色/敌人通常是 16px，相对距
 CHAR_BUDGET = 240    # 硬字符预算（实测甜点区：202 字符置信度最高，250 尚可，417 崩）
 TOKEN_BUDGET = 256   # 对应 token 上限，留一半余量给 512 的上下文
 
-# 排序权重：越小越优先保留
-_KIND_PRIORITY = {
+# 威胁权重（像素当量）：越小越优先。固定类别优先会让“身后的子弹”挤掉
+# “身前的敌人”，所以用 距离 + 权重，而不是先按类别再按距离。
+_THREAT_WEIGHT = {
     "hazard": 0,
-    "projectile": 1,
-    "enemy_walker": 2,
-    "enemy_flyer": 2,
-    "item": 4,
-    "player": 9,
+    "pit": 0,
+    "enemy_walker": 8,
+    "enemy_koopa": 10,
+    "enemy_flyer": 8,
+    "projectile": 24,
+    "pipe": 18,
+    "item": 64,
+    "coin": 80,
+    "goal": 48,
+    "ground": 999,
+    "player": 999,
 }
 
 
@@ -61,8 +68,11 @@ class WorldState:
     ground_note: str = "continuous"
     run_ahead_t: int = 0      # 前方连续可走的地面，tile 数
     hole_ahead_t: int = 0     # 前方缺口的宽度，tile 数；0 表示无缺口
+    pit_distance_t: int = 0   # 玩家到缺口起点的距离，tile 数
+    wall_distance_t: int = 0  # 玩家到墙/水管的距离，tile 数
     recent_actions: list[str] = field(default_factory=list)
     deaths: int = 0
+    player_desc: str = ""     # laya 格式用，例如 "small mario"
 
 
 def _bearing(dx: float, dy: float) -> str:
@@ -77,13 +87,18 @@ def _bearing(dx: float, dy: float) -> str:
     return f"{horiz} {vert}" if vert != "level" else horiz
 
 
-def _motion(e: Entity) -> str:
-    if e.kind in ("hazard",):
+def _motion(e: Entity, player_vx: float = 0.0) -> str:
+    """相对玩家的运动方向。
+
+    旧实现只看实体自身 vx，玩家移动时会误判：玩家 1.5 向右、敌人 -0.5 向左，
+    真实接近速度是 2.0，不是 0.5。这里按实体在玩家前方/后方取相对速度。
+    """
+    if e.kind in ("hazard", "pit", "pipe", "ground", "goal", "coin"):
         return "static"
-    closing = -e.vx if e.kind.startswith("enemy") else e.vx
-    if closing > 0.2:
+    rel = (player_vx - e.vx) if e.dx >= 0 else (e.vx - player_vx)
+    if rel > 0.2:
         return "closing"
-    if closing < -0.2:
+    if rel < -0.2:
         return "retreating"
     return "static"
 
@@ -97,10 +112,16 @@ def _dx_tiles(dx: float) -> str:
 
 _LABEL = {
     "hazard": "hazard",
+    "pit": "gap",
     "projectile": "shot",
     "enemy_walker": "walker",
+    "enemy_koopa": "koopa",
     "enemy_flyer": "flyer",
+    "pipe": "pipe",
+    "ground": "ground",
+    "goal": "goal",
     "item": "item",
+    "coin": "coin",
     "player": "self",
 }
 
@@ -118,7 +139,92 @@ def _ground_line(ws: WorldState) -> str:
     return f"GROUND {ws.ground_note[:28]}"
 
 
-def encode(ws: WorldState, max_entities: int = 3) -> str:
+def _rank(ws: WorldState, max_entities: int) -> tuple[list[Entity], list[Entity]]:
+    """2t 内的坑永远是第一优先；其余按 距离 + 威胁权重。"""
+    def key(e: Entity) -> tuple[int, float]:
+        critical = 0 if (e.kind == "hazard" and abs(e.dx) <= 64) else 1
+        return critical, _THREAT_WEIGHT.get(e.kind, 64) + abs(e.dx) - 8 * e.conf
+
+    ranked = sorted(ws.entities, key=key)
+    return ranked[:max_entities], ranked[max_entities:]
+
+
+def _entity_phrase(e: Entity, player_vx: float, *, omit_static: bool) -> str:
+    motion = _motion(e, player_vx)
+    parts = [_LABEL.get(e.kind, e.kind), _bearing(e.dx, e.dy), _dx_tiles(e.dx)]
+    if not (omit_static and motion == "static"):
+        parts.append(motion)
+    return " ".join(parts)
+
+
+def _clock(seconds: int) -> str:
+    s = max(0, int(seconds))
+    return f"{s // 60:02d}:{s % 60:02d}"
+
+
+def _actions_summary(actions: list[str], limit: int = 6) -> str:
+    """right x5, jump_ok — 连续重复动作压缩，比逗号列表短。"""
+    seq = actions[-limit:]
+    out: list[str] = []
+    i = 0
+    while i < len(seq):
+        j = i + 1
+        while j < len(seq) and seq[j] == seq[i]:
+            j += 1
+        n = j - i
+        out.append(f"{seq[i]} x{n}" if n > 1 else seq[i])
+        i = j
+    return ", ".join(out)
+
+
+def _encode_laya(ws: WorldState, max_entities: int) -> str:
+    """2026-10-25 A/B 选出的格式：GOAL/PLAYER/GROUND/NEAR 自然短语。
+
+    实测同一 205 字符局面 p_max=0.953 / conf=0.842；旧的 pipe 风格 221 字符
+    只有 0.501 / 0.153。差别不在长度，在措辞。
+    """
+    p = ws.player
+    desc = ws.player_desc or p.form
+    lines = [
+        f"GOAL {ws.goal or 'advance right'} | LEVEL {ws.level} | "
+        f"LIVES {ws.lives} | T {_clock(ws.elapsed_s)}",
+        f"PLAYER {desc}, {'on ground' if p.on_ground else 'in air'}, "
+        f"facing {p.facing}, speed {'fast' if abs(p.vx) > 1.2 else 'slow'}"
+        + (", invincible" if p.invincible else ""),
+    ]
+    if ws.hole_ahead_t > 0:
+        if ws.pit_distance_t > 0:
+            lines.append(
+                f"GROUND gap {ws.hole_ahead_t} tiles wide, "
+                f"starts {ws.pit_distance_t}t ahead"
+            )
+        else:
+            lines.append(f"GROUND gap {ws.hole_ahead_t} tiles wide ahead")
+    elif ws.wall_distance_t > 0:
+        lines.append(f"GROUND wall {ws.wall_distance_t}t ahead")
+    elif ws.run_ahead_t > 0:
+        lines.append(f"GROUND run {ws.run_ahead_t} tiles ahead")
+    else:
+        lines.append(f"GROUND {ws.ground_note[:28]}")
+
+    keep, _dropped = _rank(ws, max_entities)
+    if keep:
+        lines.append("NEAR " + " | ".join(
+            _entity_phrase(e, p.vx, omit_static=True) for e in keep
+        ))
+    if ws.recent_actions:
+        lines.append("RECENT " + _actions_summary(ws.recent_actions, limit=6))
+    # A/B（2026-10-25）：同一局面加 "DEATHS 1" 会把 p_max 从 0.953 拉到 0.710。
+    # 死亡数留在 WorldState/日志里，不进 Laya state。
+    return "\n".join(lines)
+
+
+def encode(ws: WorldState, max_entities: int = 3, style: str = "compact") -> str:
+    if style == "laya":
+        return _encode_laya(ws, max_entities)
+    if style != "compact":
+        raise ValueError(f"未知 state 风格 {style!r}，支持 compact/laya")
+
     p = ws.player
     lines = [
         f"{ws.level} | goal {ws.goal} | lives {ws.lives}",
@@ -128,18 +234,11 @@ def encode(ws: WorldState, max_entities: int = 3) -> str:
         f"{_ground_line(ws)}",
     ]
 
-    ranked = sorted(
-        ws.entities,
-        key=lambda e: (_KIND_PRIORITY.get(e.kind, 5), abs(e.dx) - 40 * e.conf),
-    )
-    keep, dropped = ranked[:max_entities], ranked[max_entities:]
-
+    keep, dropped = _rank(ws, max_entities)
     if keep:
         # 一行装下全部实体，用短标签；3 个实体约 80 字符
         lines.append("NEAR " + " | ".join(
-            f"{_LABEL.get(e.kind, e.kind)} {_bearing(e.dx, e.dy)} "
-            f"{_dx_tiles(e.dx)} {_motion(e)}"
-            for e in keep
+            _entity_phrase(e, p.vx, omit_static=False) for e in keep
         ))
     if dropped:
         # 丢弃量写成一行摘要而不是静默丢掉，日志里能看出来
@@ -165,6 +264,7 @@ def encode_checked(
     ws: WorldState,
     char_budget: int = CHAR_BUDGET,
     max_entities: int = 3,
+    style: str = "compact",
 ) -> tuple[str, int]:
     """按字符预算自适应收缩：先减实体，再减历史。返回 (文本, token 估算)。
 
@@ -173,12 +273,12 @@ def encode_checked(
     """
     n = max_entities
     while n >= 1:
-        text = encode(ws, max_entities=n)
+        text = encode(ws, max_entities=n, style=style)
         if len(text) <= char_budget and approx_tokens(text) <= TOKEN_BUDGET:
             return text, approx_tokens(text)
         n -= 1
     trimmed = replace(ws, recent_actions=[], ground_note="unknown")
-    text = encode(trimmed, max_entities=1)
+    text = encode(trimmed, max_entities=1, style=style)
     tokens = approx_tokens(text)
     if len(text) > char_budget:
         raise ValueError(

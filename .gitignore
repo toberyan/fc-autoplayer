@@ -12,6 +12,9 @@ models/*.pt
 models/*.onnx
 models/*.safetensors
 models/*.gguf
+models/*_openvino_model/
+models/*.xml
+models/*.bin
 
 # ROM / 游戏镜像 —— 版权物，绝不入库
 *.nes
@@ -24,6 +27,10 @@ data/roms_fixed/
 
 # 运行产物
 runs/
+data/yolo/
+data/yolo4/
+data/yolo11/
+data/yolo*/
 *.log
 *.mp4
 *.png

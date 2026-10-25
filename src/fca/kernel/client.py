@@ -1,0 +1,326 @@
+"""内核客户端：启动 .venv314 子进程，读写共享内存/Unix socket。"""
+from __future__ import annotations
+
+import os
+import queue
+import shutil
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+import uuid
+from collections import deque
+from multiprocessing import shared_memory
+from pathlib import Path
+
+from fca.contracts import FramePacket, GameProfile
+from fca.kernel.protocol import (
+    SHM_SIZE,
+    decode_lines,
+    frame_view,
+    ram_view,
+    read_header,
+)
+
+_REPO = Path(__file__).resolve().parents[3]
+
+
+class KernelError(RuntimeError):
+    pass
+
+
+class KernelClient:
+    """一个 ROM 一个内核进程。`with KernelClient(rom) as k:`。"""
+
+    def __init__(
+        self,
+        rom: str,
+        *,
+        realtime: bool = True,
+        publish_every: int = 1,
+        max_frames: int = 0,
+        kernel_python: str | None = None,
+        startup_timeout: float = 20.0,
+        autostart: bool = True,
+    ) -> None:
+        self.rom = str(Path(os.path.expanduser(rom)).resolve())
+        if not Path(self.rom).is_file():
+            raise FileNotFoundError(self.rom)
+        self.realtime = realtime
+        self.publish_every = max(1, int(publish_every))
+        self.max_frames = int(max_frames)
+        self._tmpdir = Path(tempfile.mkdtemp(prefix="fca-kernel-"))
+        self._sock_path = self._tmpdir / "kernel.sock"
+        self._shm_name = f"fca_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+        self._shm = shared_memory.SharedMemory(create=True, size=SHM_SIZE, name=self._shm_name)
+        self._buf = self._shm.buf
+        self._last_frame_id = -1
+        self._last_packet: FramePacket | None = None
+        self._stats: deque[dict] = deque(maxlen=120)
+        self._error: str | None = None
+        self._log: deque[str] = deque(maxlen=200)
+        self._closed = False
+        self._lock = threading.Lock()
+        self._probes: dict[int, queue.Queue] = {}
+        self._probe_id = 0
+        self._probe_lock = threading.Lock()
+
+        py = kernel_python or os.environ.get("FCA_KERNEL_PYTHON") or str(_REPO / ".venv314/bin/python")
+        if not Path(py).is_file():
+            raise KernelError(
+                f"找不到内核 Python：{py}。先按 README 创建 .venv314，或设置 FCA_KERNEL_PYTHON。"
+            )
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(_REPO / "src") + os.pathsep + env.get("PYTHONPATH", "")
+        cmd = [
+            py, "-m", "fca.kernel.worker",
+            "--rom", self.rom,
+            "--shm", self._shm_name,
+            "--socket", str(self._sock_path),
+            "--publish-every", str(self.publish_every),
+            "--max-frames", str(self.max_frames),
+            "--seed", "0",
+        ]
+        if not self.realtime:
+            cmd.append("--no-realtime")
+        self._proc = subprocess.Popen(
+            cmd,
+            cwd=str(_REPO),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        self._drain = threading.Thread(target=self._drain_stdout, daemon=True)
+        self._drain.start()
+
+        self._sock: socket.socket | None = None
+        deadline = time.time() + startup_timeout
+        while time.time() < deadline:
+            if self._sock_path.exists():
+                s: socket.socket | None = None
+                try:
+                    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                    s.connect(str(self._sock_path))
+                    self._sock = s
+                    break
+                except OSError:
+                    if s is not None:
+                        s.close()
+            if self._proc.poll() is not None:
+                raise KernelError(f"内核进程提前退出：\n{self.log_tail()}")
+            time.sleep(0.02)
+        if self._sock is None:
+            self.close()
+            raise KernelError(f"连接内核超时：\n{self.log_tail()}")
+
+        self._reader = threading.Thread(target=self._read_stats, daemon=True)
+        self._reader.start()
+        self._started = False
+        if autostart:
+            self.start()
+
+    def start(self) -> None:
+        """放行内核。预加载 Laya/YOLO 时用 autostart=False，避免游戏时间被吃掉。"""
+        if self._started:
+            return
+        self._send_raw({"cmd": "start"})
+        self._started = True
+
+    # ---------- 内部线程 ----------
+    def _drain_stdout(self) -> None:
+        assert self._proc.stdout is not None
+        for line in self._proc.stdout:
+            line = line.rstrip()
+            if not line:
+                continue
+            self._log.append(line)
+            if "Traceback" in line or "Error" in line:
+                self._error = line
+
+    def _read_stats(self) -> None:
+        buf = b""
+        assert self._sock is not None
+        while not self._closed:
+            try:
+                chunk = self._sock.recv(65536)
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            if not chunk:
+                break
+            buf += chunk
+            msgs, buf = decode_lines(buf)
+            for msg in msgs:
+                if msg.get("event") == "probe":
+                    with self._probe_lock:
+                        q = self._probes.pop(int(msg.get("id", -1)), None)
+                    if q is not None:
+                        q.put(msg)
+                    continue
+                if msg.get("event") == "error":
+                    self._error = str(msg.get("error"))
+                    self._log.append(str(msg.get("traceback", ""))[-1000:])
+                else:
+                    self._stats.append(msg)
+
+    def _send_raw(self, payload: dict) -> None:
+        if self._sock is None:
+            raise KernelError("内核未连接")
+        import json
+        data = json.dumps(payload, separators=(",", ":")).encode() + b"\n"
+        try:
+            self._sock.sendall(data)
+        except OSError as exc:
+            raise KernelError(f"发送内核命令失败：{exc}") from exc
+
+    # ---------- 公共 API ----------
+    def send(self, bits: int, ttl: int = 6, macro: str = "") -> None:
+        self._send_raw({"bits": int(bits) & 0xFF, "ttl": int(ttl), "macro": macro})
+
+    def latest_frame(self, timeout: float = 2.0, new_only: bool = True) -> FramePacket:
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            seq1, frame_id, episode, done, index = read_header(self._buf)
+            if seq1 & 1:
+                time.sleep(0.001)
+                continue
+            screen = frame_view(self._buf, index).copy()
+            ram = ram_view(self._buf).copy()
+            seq2, frame_id2, episode2, done2, index2 = read_header(self._buf)
+            if seq1 == seq2 and frame_id == frame_id2 and index == index2:
+                if new_only and frame_id == self._last_frame_id:
+                    time.sleep(0.001)
+                    continue
+                pkt = FramePacket(
+                    frame_id=int(frame_id), episode=int(episode2), done=bool(done2),
+                    screen=screen, ram=ram, timestamp=time.time(),
+                )
+                self._last_frame_id = pkt.frame_id
+                self._last_packet = pkt
+                return pkt
+            time.sleep(0.001)
+        raise TimeoutError(f"等待内核帧超时（{timeout}s），最后帧 {self._last_frame_id}")
+
+    def plan(self, segments: list[list[int]]) -> None:
+        """让内核逐帧执行动作段；与 probe 回放完全一致。"""
+        self._send_raw({"cmd": "plan", "segments": segments})
+
+    def probe(
+        self,
+        candidates: list[list[list[int]]],
+        *,
+        x_addr: int = -1,
+        y_addr: int = -1,
+        scroll_x_addr: int = -1,
+        scroll_page_addr: int = -1,
+        lives_addr: int = -1,
+        horizon: int = 30,
+        timeout: float = 3.0,
+    ) -> list[dict]:
+        """让内核在快照上回放候选动作，返回每条轨迹的玩家坐标。"""
+        with self._probe_lock:
+            self._probe_id += 1
+            pid = self._probe_id
+            q: queue.Queue = queue.Queue(maxsize=1)
+            self._probes[pid] = q
+        try:
+            self._send_raw({
+                "cmd": "probe", "id": pid, "candidates": candidates,
+                "horizon": int(horizon), "x_addr": int(x_addr), "y_addr": int(y_addr),
+                "scroll_x_addr": int(scroll_x_addr),
+                "scroll_page_addr": int(scroll_page_addr),
+                "lives_addr": int(lives_addr),
+            })
+            try:
+                msg = q.get(timeout=timeout)
+            except queue.Empty as exc:
+                raise TimeoutError(f"内核 probe 超时（{timeout}s）") from exc
+        finally:
+            with self._probe_lock:
+                self._probes.pop(pid, None)
+        if "error" in msg:
+            raise KernelError(f"内核 probe 失败：{msg['error']}")
+        return list(msg.get("results", []))
+
+    def wait_frames(self, n: int, timeout: float = 10.0) -> FramePacket:
+        if n <= 0:
+            if self._last_packet is None:
+                return self.latest_frame(timeout=timeout)
+            return self._last_packet
+        target = self._last_frame_id + int(n)
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            pkt = self.latest_frame(timeout=max(0.01, deadline - time.time()))
+            if pkt.frame_id >= target:
+                return pkt
+        raise TimeoutError(f"等待 {n} 帧超时，最后帧 {self._last_frame_id}")
+
+    @property
+    def stats(self) -> dict:
+        return dict(self._stats[-1]) if self._stats else {}
+
+    @property
+    def error(self) -> str | None:
+        return self._error
+
+    def log_tail(self, n: int = 20) -> str:
+        return "\n".join(list(self._log)[-n:])
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            if self._sock is not None and self._proc.poll() is None:
+                try:
+                    self._send_raw({"cmd": "quit"})
+                except KernelError:
+                    pass
+            if self._sock is not None:
+                try:
+                    self._sock.close()
+                except OSError:
+                    pass
+            if self._proc.poll() is None:
+                try:
+                    self._proc.wait(timeout=2.0)
+                except subprocess.TimeoutExpired:
+                    self._proc.terminate()
+                    try:
+                        self._proc.wait(timeout=2.0)
+                    except subprocess.TimeoutExpired:
+                        self._proc.kill()
+        finally:
+            try:
+                self._shm.close()
+                self._shm.unlink()
+            except Exception:
+                pass
+            shutil.rmtree(self._tmpdir, ignore_errors=True)
+
+    def __enter__(self) -> "KernelClient":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+
+def run_boot(client: KernelClient, profile: GameProfile, timeout: float = 20.0) -> None:
+    """按 GameProfile 的启动序列走到 gameplay。
+
+    每一步先等 wait 帧，再按住 bits 共 frames 帧，最后显式松键。启动序列是
+    每游戏配置的一部分，不能假设 ROM 一 reset 就在游戏里。
+    """
+    for step in profile.boot:
+        if step.wait:
+            client.wait_frames(step.wait, timeout=timeout)
+        if step.frames:
+            client.send(step.bits, ttl=step.frames, macro="boot")
+            client.wait_frames(step.frames, timeout=timeout)
+            client.send(0, ttl=1, macro="boot_release")
+    # 让启动序列最后一帧落地
+    client.wait_frames(1, timeout=timeout)

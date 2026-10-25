@@ -180,7 +180,7 @@ FCEUX 要靠 Lua + IPC，Mesen 没有稳定的自动化接口，做闭环控制�
 ### 3.3 L2 状态编码：全系统的重心
 
 Laya 的上下文上限是 512 token，但**实测它吃不下那么多**：417 字符的 state 置信度 0.328，
-202 字符的精简版 0.848（4.3 节）。所以编码器的目标不是塞满上下文，而是
+202 字符的精简版 p_max 0.848 / 校准 confidence 0.611（4.3 节）。所以编码器的目标不是塞满上下文，而是
 **控制在 200 字符量级，只写当前威胁和下一步**。
 
 原则：
@@ -189,7 +189,7 @@ Laya 的上下文上限是 512 token，但**实测它吃不下那么多**：417 
    `dx=+40px` → `2 tiles ahead`；`dy=+8` → `level`。
 2. **方位词优先**：`left / ahead / ahead-left / above / below`，比坐标数值更容易被编码器利用。
 3. **只保留决策相关的实体**：按"与玩家的距离 × 威胁权重"排序，**最多 3 个**。
-   实测 5 个以上实体只会稀释判断（4.3 节的 0.328 vs 0.848）。
+   实测 5 个以上实体只会稀释判断（4.3 节的 p_max 0.328 vs 0.848；后者不是校准 confidence）。
 4. **带一点历史**：最近 6 个动作、本关死亡次数、是否卡住。否则模型无法区分"刚起跳"和"站在地上"。
 5. **目标提示放最前**：长程目标（1.5 Hz 更新）作为第一行，相当于给决策层一个 condition。
 6. **硬断言长度**：拼装完检查字符数 ≤ 240、token ≤ 256，超了按优先级丢实体并打日志——
@@ -376,13 +376,13 @@ pause_menu     → {start:1} × 2 frames，然后 30 帧内不再发 start（防
 代价是 100 ms（6 帧游戏时间）——比"掉进坑里重开一关"便宜得多。
 触发条件必须是"规则表确实不确定"，否则每帧都做会把快环拖到 10 Hz。
 
-两个前提要先验证（M2 的第一件事）：
+两个前提：
 
-- `dump_state()` / `load_state()` 是否逐位可复现。同一个快照 + 同一串动作，
-  模拟两次必须得到完全相同的画面。不满足就整条 MPC 路作废。
-- 死亡检测怎么在不通游戏里通用。备选：玩家 sprite 从画面消失（视觉）、
-  玩家坐标连续 30 帧不变（几何）、画面出现全屏闪烁（视觉，多数 FC 游戏死亡闪屏）。
-  三条都不完美，所以只要两条同时成立才判死。
+- **快照逐位复现——已验证**：冒险岛2（MMC3）120 帧、超级马里奥（NROM）180 帧，
+  同一快照 + 同一串动作两次重放逐像素一致。M2b 扩到 10 个 ROM 即可收口。
+- **死亡检测——未验证**：备选玩家 sprite 从画面消失（视觉）、玩家坐标连续 30 帧不变
+  （几何）、画面全屏闪烁（视觉，多数 FC 游戏死亡闪屏）。三条都不完美，
+  计划是两条同时成立才判死；M3 的 SMB smoke 已经暴露“掉坑后玩家消失”检测不到的问题。
 
 这一层做出来后，"跨游戏"的说服力比纯规则表强很多：规则表要人写，
 预案搜索只需要"什么算更糟"这个通用定义。
@@ -449,16 +449,18 @@ DEATHS this level: 1
 **问题**：FC 分辨率 256×240，实体 8~16 px。直接送 YOLO，目标在 640 输入下的特征图上只有
 1~2 px，检测头回归不出来。这不是训练数据不够的问题，是尺度问题。
 
-**三个对策，按性价比排序**：
+**三个对策（按实测修正）**：
 
-1. **4× 上采样输入**（必做）：256×240 → 1024×960，再 resize 到 640。等价于放大 2.5 倍显示，
-   8px 敌人变成 20px 有效目标。
+1. **不做运行时 4× 上采样**（旧稿已作废）：256×240 直接送 `imgsz=320`，已是 1.25×；
+   4× 再 resize 到 640 会到 **52.7 ms**，破坏 30 Hz 快环预算。小目标靠训练期 mosaic /
+   尺度增强，不靠推理期插值。召回仍不够就加 tile 网格/分割头，而不是放大输入。
 2. **类别少而稳**（必做）：只留 6 类——`player` / `enemy_walker` / `enemy_flyer` /
    `projectile` / `hazard` / `item`。不要按游戏分"马里奥/坦克/魂斗罗的敌人"，
    跨游戏类别一多，样本被摊薄，哪类都学不好。
-3. **补一个 tile 网格头**（选做，收益大）：FC 画面本质是 32×30 的 8px tile 网格。
-   在 YOLO 之外加一路轻量分割头，把每个 tile 分类为 空/可站/危险/可破坏。
-   "哪里能站"这件事，检测框天然表达不了，网格头能。这一路对平台跳跃类游戏的价值高于检测。
+3. **补一个 tile 网格头**（**不是选做**）：FC 画面本质是 32×30 的 8px tile 网格。
+   P100/P80 规则需要 `pit_ahead` / `on_ground` / `wall_ahead`，检测框天然表达不了；
+   OAM 也只能标 sprite，标不了坑。当前基线用底部条带 + 天空色做几何估计，M2b 要把它
+   升级成真正的 tile/分割头。
 
 **自动标注流水线（这是能规模化的唯一路径）**：
 
@@ -466,7 +468,7 @@ DEATHS this level: 1
 nes-py 跑脚本 agent（向右 + 遇障碍跳 + 遇敌跳/射）
         │
         ├─ 每帧读 $0200-$02FF 的 OAM 影子表 → 64 个 sprite 的 (y, tile, x)
-        │     └─ bbox = (x-4, y-4, 8, 8)，按 tile 号聚类成 6 大类
+        │     └─ bbox = (x, y, 8, 8)，相邻 sprite 聚成 16×16 / 16×32 实体
         │
         ├─ 帧差通道（无 RAM 依赖的兜底）：
         │     背景以恒定速度滚动 → 全局位移估计 → 残差连通域 = 前景实体
@@ -474,8 +476,12 @@ nes-py 跑脚本 agent（向右 + 遇障碍跳 + 遇敌跳/射）
         └─ 输出 YOLO txt 标注 + 可视化抽检图
 ```
 
-零人工标注是这套方案能跑到 10 款游戏的前提。OAM 通道给你像素级真值，
-帧差通道给你在 OAM 布局不同的游戏上兜底。两条路互相校验，抽检 50 帧人工确认即可。
+**tile 号不是跨游戏语义**：CHR bank 切换后同一个 tile ID 可能是不同图形，
+按 tile 号硬聚类会把标签弄脏。实际做法是按游戏/关卡建 `tile→class` 映射，
+或用 sprite 像素聚类；`hazard`（坑）来自背景，OAM 标不出来，必须由 tile 网格/
+分割通道补。因此“零人工标注”只在 sprite 框这一层成立，语义映射仍需要每游戏
+一次性的小表。OAM 布局也不是所有游戏都在 `$0200`，接入前要先做 64 sprite
+合理性校验（数量、坐标范围、与帧差的相关性）。
 
 ### 4.3 Laya 的边界：它不擅长什么
 
@@ -537,24 +543,33 @@ fc-autoplayer/
 ├── .venv/                    # py3.12 + torch 2.14：感知与推理（ultralytics / laya）
 ├── .venv314/                 # py3.14 + nes-py 9.0.1：内核，独立子进程用它启动
 ├── configs/
-│   ├── games.yaml            # ROM 清单、mapper、每游戏的动作宏覆盖
-│   └── policy.yaml           # 阈值、帧预算、类别定义、规则表优先级
+│   └── games.toml            # 每游戏启动序列、玩家锚点、进度指标（TOML，零依赖）
 ├── src/fca/
-│   ├── kernel/               # L0：nes-py 包装、dump/load_state、确定性校验、mapper 普查
-│   ├── perceive/             # L1：YOLO 推理、RAM/OAM 读取、帧差标注器
+│   ├── contracts.py          # 跨层契约：PerceptionFrame/ActionCommand/Policy/GameProfile
+│   ├── accel.py              # OpenVINO/torch 后端探测（GPU/NPU/CPU）
+│   ├── config.py             # GameProfile 加载
+│   ├── play.py               # 真实闭环 smoke（内核→感知→规则→按键）
+│   ├── kernel/               # L0：worker 子进程 + client + 共享内存（已实现）
+│   ├── perceive/             # L1：OAM/帧差基线 + YOLO OpenVINO（已实现）
 │   ├── encode/               # L2：state schema、token 预算断言、实体排序
-│   ├── decide/               # L3：Laya 包装、问题集、策略仲裁、规则表与 MPC
-│   ├── act/                  # L4：动作宏展开、去抖、看门狗
-│   ├── loop.py               # L5：双环调度器（A 内核 / B 快环 / C 慢环）
-│   └── eval/                 # 指标、回放、抽检可视化
+│   ├── decide/rules.py       # L4：规则快环（已实现）
+│   ├── decide/laya_client.py # L3：Laya 2 问客户端（已实现）
+│   ├── decide/policy.py      # 仲裁 + PolicyStore（已实现）
+│   ├── decide/slow_loop.py   # 慢环线程，non-blocking submit（已实现）
+│   ├── act/                  # 按键位表、宏状态机（已实现）
+│   ├── loop.py               # L5：完整双环调度（已实现）
+│   └── eval/                 # 指标、回放、抽检可视化（未开始）
 ├── data/
 │   ├── roms -> ~/Documents/FC游戏/roms
-│   ├── roms_fixed/           # header 修好的 ROM（不改原件）
-│   ├── rom_survey_9x.json    # 279 个 ROM 的普查结果
-│   ├── yolo/{images,labels,dataset.yaml}
-│   └── laya/{train.jsonl,val.jsonl}
-├── models/{yolo11n.pt,laya/}
-├── scripts/                  # probe_*.py（实测脚本）、survey_roms.py、fix_rom_header.py
+│   ├── roms_fixed/           # iNES 1.0 header 修好的 ROM（不改原件）
+│   ├── rom_survey_9x.json    # 原始普查：209/279
+│   ├── rom_survey_fixed.json # 修 header 后普查：211/279
+│   ├── yolo/{images,labels,dataset.yaml}   # SMB 自动标注已生成（gitignore）
+│   └── laya/{train.jsonl,val.jsonl}        # 未开始（M4）
+├── models/{yolo11n.pt,yolo11n_openvino_model/,fc_smb1.pt,fc_smb1_openvino_model/,laya/}
+├── tests/                    # 契约/动作/内核/感知/规则/加速/慢环测试
+├── scripts/                  # probe_*.py、survey_roms.py、fix_rom_header.py、
+│                             # collect_smb_dataset.py、train_yolo_smb.py
 ├── runs/                     # 每局录像、日志、指标
 └── docs/system-design.md
 ```
@@ -567,17 +582,65 @@ fc-autoplayer/
 
 | 阶段 | 内容 | 验收标准 | 状态 |
 |---|---|---|---|
-| **M1 内核** | nes-py 9.0.1 跑通、mapper 普查、快照确定性 | 可跑 ROM 清单落盘（**已实测 209/279**）；同一快照重放 100 帧逐像素一致（待验）；`step()` ≤ 1 ms（**实测 0.826 ms**） | 大半完成 |
-| **M2 感知** | 自动标注 pipeline + YOLO 单游戏训练 + MPC 预案搜索 | 单游戏 mAP@0.5 ≥ 0.85；20 帧抽检框位置人工确认；`dump_state`/`load_state` 逐位可复现（不满足则砍掉 MPC） | 3~5 天 |
-| **M3 双环冒烟** | 快环规则反射 + 慢环 Laya 教练 + 仲裁 + 动作宏 | 单游戏连续存活 ≥ 30 s；快环稳定 30 Hz（抖动 < 5 ms）；log 能导出完整"感知→问→答→按键"链 | 2~3 天 |
-| **M4 微调** | 教师数据 → Laya 微调 → 闭环 | 首关通过率 ≥ 30%（20 局）；平均单局存活 ≥ 90 s | 1~2 周 |
-| **M5 泛化** | 扩到 10 款游戏 + 蒸馏快环 + ONNX int8 | 10 款里 ≥ 6 款能推进画面；蒸馏网与 Laya 的 policy 一致率 ≥ 85%；快环总延迟 ≤ 50 ms | 2~4 周 |
+| **M1 内核** | nes-py 9.0.1、mapper 普查、快照确定性 | 211/279 可跑；重放 120/180 帧逐像素一致；`step()` ≤ 1 ms（**实测 0.70~0.82 ms**） | ✅ 完成 |
+| **M2a 感知基线** | contracts + OAM/几何 + OpenVINO GPU 封装 | SMB 1-1 启动/移动；快环 30 Hz；COCO 实测 0 框 | ✅ 完成 |
+| **M2b YOLO** | 自动标注 + 单游戏训练 + MPC 预案搜索 | 人工留出集 mAP@0.5 ≥ 0.85；enemy/projectile recall ≥ 0.9；`hazard` 由 tile/背景补标 | 🟡 1200 帧/4 类：all 0.663、block 0.838、enemy 0.668、item 0；未达 0.85 |
+| **M3 双环冒烟** | 快环规则反射 + 慢环 Laya 教练 + 仲裁 + 动作宏 | 单游戏连续存活 ≥ 30 s **且推进 ≥ 1/4 关**；快环 p99 ≤ 30 ms；log 能导出完整链 | 🟡 world x 899、p99 27.5 ms；deaths=2，未正式判定 1/4；MPC opt-in |
+| **M4 微调** | 教师数据 → Laya 微调 → 闭环 | 首关通过率 ≥ 30%（50 局，带 CI）；平均单局存活 ≥ 90 s；对比 rules-only | ❌ 未开始 |
+| **M5 泛化** | 扩到 10 款游戏 + 蒸馏快环 + ONNX int8 | 10 款里 ≥ 6 款进度显著高于随机基线；蒸馏一致率 ≥ 85%；快环 p99 ≤ 50 ms | ❌ 未开始 |
 
-M1 的普查部分是**已经做完的**：`data/rom_survey_9x.json` 里 279 条记录，209 条 runnable，
-每条带 mapper / PRG / CHR / 失败原因。剩下要验的是"快照重放逐像素一致"——
-这条不成立的话，MPC 和复盘两条路都得砍，所以放在 M1 收口。
+M1 已收口：`data/rom_survey_9x.json` 原始 209/279 runnable；修完 2 个 iNES 1.0 header 后
+`data/rom_survey_fixed.json` 实测 **211/279**。快照重放已在冒险岛2（MMC3）120 帧、
+超级马里奥（NROM）180 帧验证逐像素一致，MPC/复盘的前提成立。
 
-M1~M3 是**必做且可交付**的：跑通之后你能看到 AI 真的在玩，只是玩得差（规则反射能躲不能打）。
+M2a 基线已完成：`contracts.py`、OAM/底部几何感知、OpenVINO GPU YOLO 封装、规则快环、
+`play.py` 闭环都能跑。**M3 仍未达标，但 world x 口径修正后进度大幅前进**：
+SMB `$03AD` 是屏幕 x，必须加 `$071C` 相机滚动才是 world x；旧 smoke 的 `x≈112`
+是镜头锁定，不是卡住。修正后，900 快环帧（30 s）组合路径：
+
+| 模式 | max world x | p50 / p99 | deaths | 备注 |
+|---|---:|---|---:|---|
+| Laya + 规则（默认） | **899** | 10.7 / **27.5 ms** | 2 | 53 次 policy 更新 |
+| 规则-only | 899 | 11.8 / **14.9 ms** | 1 | 无慢环 |
+| Laya + MPC | 701 | 14.9 / 109.0 ms | 2 | 21 次 probe / 7 次成功 |
+
+默认配置已改为 **Laya + 规则、MPC 关闭**；MPC 改为 opt-in。当前 SMB 配置下
+MPC 反而降低进度、抬高 p99。world x=899 比修复前大幅前进；按 1-1 约 3.4k px
+估算约 26%，但代码还没有 goal/关卡长度判定，不能正式判 1/4。
+deaths=1~2，连续存活 30 s 仍未稳定达标。
+
+实时窗口另用 **ActionLoop 单问动作**：Laya 只看 YOLO/OAM 转成的 state，回答
+`run_right / run_up_jump / jump_now / jump / back / wait / shoot`，约 3 Hz
+（实测 267~550 ms）；快环 30 Hz 读取后立即按键。P100 坑/墙和踩敌/闪避反射仍
+高于 Laya 动作，避免 0.3 s 旧决策导致死亡。
+
+新增 **预留距离 + 助跑跳**：`GroundEstimator` 输出 `pit_distance_t` / `wall_distance_t`，
+Laya state 写成 `GROUND gap ... starts Nt ahead`；接近坑/墙时慢环追加 `jump_plan`
+（run_up_jump / jump_now / back_up / wait）。规则层在距离 >2 tile 时保持 B 助跑，
+≤2 tile 才起跳；Laya 置信不足时 `auto` 走同一套确定性逻辑。
+
+另有一命求解器 `src/fca/solver.py`：内核 `plan` 逐帧执行、`probe` 前瞻 24/40 帧跳跃，
+只接受“生命不减且 world x 最大”的计划。实测 300 帧一命推进到 **world x=1560**，
+真实生命仍为 2；第二个水管/坑前所有候选都会掉命，求解器拒绝执行并停止。
+因此一命通关仍未达成，卡点不是候选数量，而是缺少关卡地图/路线。
+
+M2b 已开始：`scripts/collect_smb_dataset.py` 自动标注了 1200 帧，4 类
+（player / enemy_walker / question_block / item），`scripts/train_yolo_smb.py`
+训练 4 epochs：
+
+| class | mAP50 | 说明 |
+|---|---:|---|
+| player | 0.591 | — |
+| enemy_walker | 0.668 | — |
+| question_block | **0.838** | 窗口实测 0.97 |
+| item | 0.0 | 1 个 val 实例，样本不足 |
+| all | **0.663** | mAP50-95=0.524 |
+
+**RGB/BGR 修复**：训练图是 BGR，推理输入是内核 RGB；之前通道反了，YOLO 全漏。
+`YoloDetector.predict` 现在先反转通道，问号箱/玩家恢复检测。item 类仍不可用，
+窗口中的道具框来自 OAM 红帽/米色底启发式。M2b 的 0.85 验收未过，需要扩数据。
+权重在 `models/fc_smb4.pt` / `models/fc_smb4_openvino_model/`（gitignore）。
+
 M4 之后才是"能不能打过去"。M5 的蒸馏是把 Laya 的判断力搬进快环，做不成也不影响系统运行。
 
 ---
@@ -588,11 +651,14 @@ M4 之后才是"能不能打过去"。M5 的蒸馏是把 Laya 的判断力搬进
 |---|---|---|
 | **Laya 慢到 1.84 s/次（5 问）** | 若误放进快环，按键延迟 60+ 帧，必死 | 双环架构：Laya 只在 1.5 Hz 慢环（常驻 2 问）出战术参数，按键由规则反射出（3.5） |
 | Laya 零样本几乎不会玩 | M3 指标定得太高会卡住 | M3 只验存活时长，不验通关；把期望放在 M4 |
-| YOLO 对 8px 敌人漏检 | 决策层拿到空场景，角色撞死 | 原图 256×240 直接切 imgsz 320（实测 19.3 ms，已是 1.25× 放大，无需 4× 上采样）；配小目标增强，仍漏检则回落帧差通道 |
+| YOLO 对 8px 敌人漏检 | **实测 COCO 权重在 SMB 帧上 0 个框**；决策层拿不到敌人 | M2b 自建 sprite 数据集；输入仍用 320（2.93 ms on Arc GPU）；配 mosaic/尺度增强，仍漏检则回落 OAM/帧差通道 |
 | 512 token 截断静默 | 复杂场景信息丢失且无法察觉 | 编码时硬断言 token 数，超预算按优先级丢实体并打日志 |
 | CPU 推理抖动 | 决策间隔不均，动作错拍 | 内核与决策线程分离 + 宏按帧计数消耗；Laya 用 ONNX int8 |
-| **`dump_state` 不逐位复现** | MPC（3.5.2）与复盘全部作废 | M1 收口前先验：同快照同动作跑两次，逐像素比对；不一致就砍 MPC 只留规则表 |
-| ROM mapper 不支持 | 67/279（24%）直接跑不了 | 已普查（`data/rom_survey_9x.json`），冷门 mapper 单列"不支持"，不进 M1~M5 |
+| `dump_state` 不逐位复现 | MPC（3.5.2）与复盘全部作废 | **已在 2 个 ROM 验证**（冒险岛2 120 帧 / 马里奥 180 帧）；M2b 扩到 10 个 ROM，不一致才砍 MPC |
+| ROM mapper 不支持 | 67/279 直接跑不了；另 1 个 PAL | 已普查；修 2 个 iNES 1.0 header 后 211/279，冷门 mapper/PAL 不进 M1~M5 |
+| **NPU 当前不可用** | OpenVINO 只列 CPU/GPU；`/dev/accel/accel0` 在 render 组且缺 `libze_intel_npu` | 先用 Arc iGPU（YOLO 2.93 ms）；用户加 render 组 + 装驱动后 `FCA_YOLO_DEVICE=intel:npu` |
+| **YOLO 数据不足** | 4 类：all 0.663、block 0.838、item 0；跨关卡不可靠 | 扩多关卡/多游戏；item 专门补撞箱帧；当前权重只用于 SMB 1-1 |
+| **规则快环未达标** | 900 帧 world x=899，但 deaths=2；连续存活不稳 | 用 tile/关卡地图补坑/终点判定；MPC 默认关闭，异步化后再评估 |
 | Laya 权重下载断流 | hf-mirror 到 610/808 MB 断流，ModelScope 仅 367 B/s | 断点续传重试；架构结论已由 BERT-large 代理定下，权重到位后只替换数字 |
 | 过拟合单游戏 | M5 全军覆没 | 训练集按游戏切分，验证集必须含未见游戏 |
 
@@ -619,7 +685,10 @@ M4 之后才是"能不能打过去"。M5 的蒸馏是把 Laya 的判断力搬进
 ### A.1 ROM 库结构
 
 `~/Documents/FC游戏/roms` 下 279 个 `.nes`：262 个来自"262合一"合集，17 个是独立 homebrew。
-全部有合法 iNES 头，7 个的 header 尾部填充非零（iNES 1.0 规范要求为 0，部分老 dump 不守规矩）。
+全部有合法 iNES 头。7 个 header 的 byte 11~15 非零，但其中 **4 个是 NES 2.0**
+（byte 12~15 是 TV system / mapper 等扩展字段，不是填充），只有 2 个是 iNES 1.0 的坏填充；
+另外 1 个 NES 2.0 的 `Super Tilt Bro.nes` 是 PAL，byte 12 不能清零——清零会把 PAL
+伪装成 NTSC，虽然能跑但时序/颜色是错的。
 
 mapper 分布（决定"能跑多少"，不是"有多少游戏"）：
 
@@ -632,10 +701,11 @@ mapper 分布（决定"能跑多少"，不是"有多少游戏"）：
 | 2 | UxROM | 21 | 8% | 支持 | 支持 |
 | 74/245/241/15/112/… | 合卡与改版专用 | 68 | 24% | 不支持 | 多数不支持 |
 
-**结论（已实测，不是估算）：8.2.1 只能跑 113/279（40%），9.0.1 实测跑通 209/279（75%）。**
+**结论（已实测，不是估算）：8.2.1 只能跑 113/279（40%），9.0.1 原始跑通 209/279（75%）。**
 70 个跑不了的当中，67 个是冷门 mapper（74/245/241/15/112 等，盗版合卡与汉化改版专用），
-2 个是 iNES header 尾部非零（清零后即可跑，脚本 `scripts/fix_rom_header.py`），1 个是 PAL 制式。
-所以修完 header 后上限是 **211/279（76%）**，这与普查前按 mapper 分布的估算差 2 个，属正常。
+2 个是 iNES 1.0 header 尾部非零（已用 `scripts/fix_rom_header.py` 清零并复测），1 个是 PAL 制式。
+修 header 后用 `data/rom_survey_fixed.json` 复测：**211/279（76%）**，68 个失败 =
+67 个不支持 mapper + 1 个 PAL。脚本会跳过 NES 2.0，避免把 PAL 的扩展字段清掉。
 剩下 67 个要跑只能挂 Mesen 做纯视觉输入（放弃 RAM 直读与快照），不建议纳入 M1~M5 范围。
 
 ### A.2 nes-py 8.2.1 的三个硬伤
@@ -696,6 +766,30 @@ mapper 分布（决定"能跑多少"，不是"有多少游戏"）：
    这是全部实测里对架构影响最大的一条。
 3. **内核有 20 倍余量**，60 Hz 实时只用了 5%，剩下的给 MPC 预案搜索（3.5.2）。
 
+### A.4.2 加速实测（2026-10-25，Arc iGPU）
+
+同一张 SMB 240×256 帧，YOLO11n `imgsz=320`，20 次，Ultralytics OpenVINO 后端：
+
+| 路径 | 中位 | p90 | 说明 |
+|---|---:|---:|---|
+| OpenVINO **GPU**（Arc，COCO） | **2.93 ms** | 11.68 ms | `device="intel:gpu"`，默认路径 |
+| OpenVINO **GPU**（Arc，SMB 4 类） | **7.10 ms** | 13.26 ms | `models/fc_smb4_openvino_model` |
+| OpenVINO CPU | 13.01 ms | 20.08 ms | GPU 不可用时回退 |
+| PyTorch CPU | 8.45 ms | 9.23 ms | 旧路径 |
+
+COCO 权重在这张 SMB 帧上 **0 个框**——2.93 ms 只证明后端可用，不证明 FC 检测有效；
+FC sprite 权重必须走 M2b。
+
+NPU：`/dev/accel/accel0` 存在、内核 `intel_vpu` 已加载，但缺 `libze_intel_npu` 且当前
+用户不在 `render` 组，OpenVINO 只列出 `CPU`、`GPU`。驱动/权限修好后：
+
+```bash
+export FCA_YOLO_DEVICE=intel:npu
+```
+
+Laya 仍是 CPU：当前 `.venv` 的 torch 是 CUDA 构建，`torch.xpu` 不可用；`fca.accel`
+会在 `xpu`/`cuda` 可用时自动切过去。
+
 ### A.4.1 Laya 零样本输出的实测（直接决定 M3 的期望值）
 
 输入 417 字符的马里奥局面，`laya.load("convaiinnovations/laya").predict(state, QUESTIONS)` 的回答：
@@ -707,6 +801,16 @@ risk    : normal 0.347 | rush 0.288 | defensive 0.228 | cautious 0.137
 use_item: 不用 0.912
 校准后 confidence: 0.044        answer_confidence（max prob）: 0.328
 ```
+
+**指标再确认（2026-10-25）**：同一 202 字符 state 的 `answer_confidence` 是 0.848，
+校准 `confidence` 是 **0.611**；旧 `encode()` 的 221 字符输出只有 `p_max≈0.50 / conf≈0.15`；
+417 字符仍是 0.328 / 0.044。因此 0.848 只能称为 max prob，不能写成“编码器置信度”。
+Laya 对 state 措辞很敏感：把 `pit/goomba` 换成 `hazard/walker`，p_max 到 0.953、conf 0.842；
+把 header 改成旧编码器风格，p_max 掉到 0.457。
+
+新的 `encode(style="laya")` 已对齐到 **205 字符、p_max=0.953 / conf=0.842**：
+`GOAL/PLAYER/GROUND/NEAR` 自然短语，只留 2 个实体，2t 内坑排第一，不带 `DEATHS`。
+同一局面加第 3 个实体或 `DEATHS 1` 会把 p_max 拉回 0.68~0.71，所以这两项不进 Laya state。
 
 三件事必须记下来：
 

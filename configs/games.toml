@@ -1,0 +1,59 @@
+# 每款游戏的最小适配。跨游戏系统不是零配置：启动序列、地面高度、进度指标
+# 都必须显式写下来，否则无法自动开始/评估。
+#
+# supermario 的启动时序实测：reset 后约 60 帧标题才稳定；等待 90 帧再按
+# Start 3 帧；关卡介绍约 180 帧；总计 273 帧进入 1-1。
+
+[supermario]
+name = "Super Mario Bros."
+rom = "~/Documents/FC游戏/roms/262合一/角色类/[234] 超级马利兄弟.nes"
+mapper = 0
+goal = "flag right"
+level = "1-1"
+lives = 3
+player_desc = "small mario"
+progress = "max_x"
+ground_y = 208
+player_min_height = 24
+player_start = [40.0, 176.0]
+# 仅用于 OAM 跟踪校验：$03AD/$03B8 是 SMB 的玩家屏幕坐标。
+player_x_addr = 0x03AD
+player_y_addr = 0x03B8
+scroll_x_addr = 0x071C
+scroll_page_addr = 0x071A
+lives_addr = 0x075A
+# 1-1 旗杆约 2984px；求解器到 2900 视为接近终点。
+goal_x = 2900
+# B 是跑步；助跑跳才能过第一个坑/水管。
+advance_bits = "right,b"
+# world x 修正后再试 wall_jump；背景山丘可能误触发，但 B 助跑跳通常无害。
+wall_jump = true
+
+[[supermario.boot]]
+wait = 90
+
+[[supermario.boot]]
+bits = "start"
+frames = 3
+
+[[supermario.boot]]
+wait = 180
+
+# 关卡序列。操作流程复用同一个 controller；goal_x/level 只描述判定。
+# 1-1 的旗杆约 2984px，2900 作为“进入终点区”阈值。
+# 1-2 在 1-1 之后由游戏自然进入；goal_x 需在路线提取后补，不能拿 1-1 的 2900。
+[[supermario.levels]]
+id = "1-1"
+level = "1-1"
+goal = "flag right"
+goal_x = 2900
+level_addr = 0x075F
+expected_level = 0
+
+[[supermario.levels]]
+id = "1-2"
+level = "1-2"
+goal = "flag right"
+goal_x = 0
+level_addr = 0x075F
+expected_level = 1

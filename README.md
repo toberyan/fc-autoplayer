@@ -1,35 +1,85 @@
 # FC 自动玩家（fc-autoplayer）
 
-本地、离线、跨游戏的 FC（NES）自动玩家。链路：**YOLO 看画面 → 编码成文本状态 → Laya 出战术决策 → nes-py 按 60 Hz 执行按键**。
+本地、离线、跨游戏的 FC（NES）自动玩家。链路：**感知看画面 → 编码成文本状态 → Laya 出战术决策 → 规则快环按 60 Hz 执行按键**。
 
 目标不是给某个游戏写脚本，而是尽量覆盖本机 ROM 库里的全部游戏。
-
-设计文档：[`docs/system-design.md`](docs/system-design.md)（728 行，含全部实测数据）
+设计文档：[`docs/system-design.md`](docs/system-design.md)。
 
 ---
 
-## 现状（诚实版，2026-10）
+## 现状（2026-10，代码优先）
 
 | 部分 | 状态 |
 |---|---|
-| 系统设计文档 | ✅ 完成，关键假设全部实测过或明确证伪 |
-| 环境与延迟标定 | ✅ 完成（内核 / YOLO / Laya 三处，见附录 A） |
-| ROM 可运行性普查 | ✅ 完成：279 个中 209 个可跑（75%） |
-| 状态编码器 | 🟡 `src/fca/encode/state.py`，221 字符 / 3 实体，5 项自测通过 |
-| 内核封装（`kernel/`） | ❌ 未开始 |
-| YOLO 感知封装（`perceive/`） | ❌ 未开始 |
-| 快环规则控制器（`decide/`） | ❌ 未开始 |
-| 三线程主循环（`loop.py`） | ❌ 未开始 |
-| 端到端跑通一关 | ❌ 未开始 |
+| 系统设计 / 实测标定 | ✅ 完成 |
+| ROM 可运行性普查 | ✅ **211/279 可跑**（修完 2 个 iNES 1.0 header） |
+| 共享契约 `contracts.py` | ✅ `PerceptionFrame` / `ActionCommand` / `Policy` / `GameProfile` |
+| 内核 `kernel/` | ✅ `.venv314` 子进程 + 共享内存 + Unix socket；SMB 重放 120 帧逐像素一致 |
+| 动作层 `act/` | ✅ NES 位表、宏状态机、单测 |
+| 感知 `perceive/` | 🟡 OAM + 4 类 YOLO（player/enemy/block/item）；block mAP50=0.838，item 样本不足 |
+| 快环 `decide/rules.py` | 🟡 能跑，能推进/躲坑/脱困；M3 存活验收尚未达标 |
+| 编码器 `encode/state.py` | ✅ `compact` + `laya` 两种格式；laya 205 字符实测 `p_max=0.953 / conf=0.842` |
+| Laya 慢环 | 🟡 `ActionLoop` 单问 `action` 约 3 Hz，快环 30 Hz 立即执行；坑/墙时 `jump_plan`，规则预留 2 tile 助跑 |
+| 端到端 1-1 | 🟡 双环 900 帧 world x=899、p99 27.5 ms；deaths=2，未正式判定 1/4 |
+| 一命求解器 `solver.py` | 🟡 前瞻搜索到 world x=1560、生命未减；第二个水管/坑前无安全计划，未通关 |
 
-**真实代码只有 1 个模块**，其余 `scripts/probe_*.py` 是一次性探测脚本，不是产品代码。
+真实代码已不止一个模块：`src/fca/{contracts,accel,config,play,loop}.py` + `kernel/` + `act/` + `perceive/` + `decide/`。
 
-### 三个尚未验证的关键假设
+### 三个关键假设的最新状态
 
-1. **YOLO 认不认 FC sprite**。当前 `models/yolo11n.pt` 是 COCO 预训练权重，不认识 goomba / koopa / 马里奥。
-   这是全系统最大的悬空假设——如果不成立，L1 感知层要先自建 sprite 数据集微调。
-2. **`dump_state` / `load_state` 是否逐位复现**。MPC 微规划（§3.5.2）完全依赖它。
-3. **规则快环能不能真的让画面动起来**。规则表只写在文档里，没跑过一秒。
+1. **YOLO 认不认 FC sprite** — 实测 COCO 权重在 SMB 画面上 **0 个框**；必须走 M2b 自建 sprite 数据集。
+2. **`dump_state` / `load_state` 是否逐位复现** — ✅ 已在冒险岛2（MMC3）120 帧、超级马里奥（NROM）180 帧验证逐像素一致。
+3. **规则快环能不能让画面动起来** — ✅ 能；❌ 还不能稳定过 1-1。规则层是兜底，不是通关方案。
+
+---
+
+## YOLO 数据集与短训练
+
+`scripts/collect_smb_dataset.py` 从 SMB 1-1 自动标注了 **1200 帧**，现在 4 类：
+`player` / `enemy_walker` / `question_block` / `item`。`scripts/train_yolo_smb.py`
+训练 4 epochs（CPU）：
+
+| class | mAP50 | 说明 |
+|---|---:|---|
+| player | 0.591 | 仍有漏检 |
+| enemy_walker | 0.668 | — |
+| question_block | **0.838** | 问号箱/空中砖块，窗口实测 0.97 |
+| item | 0.0 | 只有 1 个 val 实例，样本严重不足 |
+| all | **0.663** | mAP50-95=0.524 |
+
+**关键修复：RGB/BGR**。训练图由 `cv2.imwrite` 写成 BGR；推理时内核给的是 RGB。
+之前直接把 RGB 喂给 Ultralytics，颜色通道反了，所以“YOLO 什么都识别不到”。
+`YoloDetector.predict` 现在先做 RGB→BGR，问号箱/玩家立即恢复检测。
+
+结论：4 类闭环成立，问号箱已可用；**item 类还不能算可用**，当前窗口中的道具框
+仍由 OAM 红帽/米色底启发式提供。M2b 的 0.85 验收未过，item 需要专门补数据。
+
+权重：`models/fc_smb4.pt`、`models/fc_smb4_openvino_model/`（均 gitignore）。
+
+## 加速：Arc iGPU 已用上，NPU 暂不可用
+
+本机：Intel Core Ultra 9 285H / Arc iGPU（`/dev/dri/renderD128`）/ Meteor Lake NPU（`/dev/accel/accel0`）。
+
+| 路径 | 延迟（SMB 240×256 帧，imgsz=320） | 说明 |
+|---|---:|---|
+| YOLO11n OpenVINO **GPU**（COCO） | **2.93 ms** 中位 / 11.68 ms p90 | 默认路径 |
+| YOLO11n OpenVINO **GPU**（SMB 4 类） | **7.10 ms** 中位 / 13.26 ms p90 | `models/fc_smb4_openvino_model`，`--yolo` |
+| YOLO11n OpenVINO CPU | 13.01 ms 中位 | 回退 |
+| YOLO11n PyTorch CPU | 8.45 ms 中位 | 旧路径 |
+
+NPU 当前不可用：`/dev/accel/accel0` 属于 `render` 组且缺少 `libze_intel_npu`，当前用户无权限；OpenVINO 只列出 `CPU`、`GPU`。代码已保留 `intel:npu` 设备串，等驱动/权限就绪后：
+
+```bash
+export FCA_YOLO_DEVICE=intel:npu
+```
+
+Laya 是 PyTorch 自定义模型，当前 `.venv` 的 torch 是 CUDA 构建、`torch.xpu` 不可用，所以 Laya 仍走 CPU；`fca.accel` 会优先选择 `xpu`/`cuda`，没有则回退 `cpu`。
+
+探测：
+
+```bash
+.venv/bin/python -m fca.accel
+```
 
 ---
 
@@ -38,96 +88,104 @@
 Laya 实测一次前向 0.3~1.8 秒，管不了逐帧按键。所以拆成快慢两环——Laya 出「打法」，规则层出「按键」。
 
 ```
-   ┌──────────── 慢环 ~1.5 Hz（Laya，常驻 2 问 = 593 ms）────────────┐
+   ┌──────────── 慢环 ~1.5 Hz（Laya，常驻 2 问 ≈ 0.55 s）────────────┐
    │   文本 state ──► laya.predict(state, CORE) ──► policy            │
    └───────────────────────────┬──────────────────────────────────────┘
                                │ target / risk / 事件开关
    ┌───────────────────────────▼──────────────────────────────────────┐
-   │  快环 30 Hz：规则反射 P100 安全 → P80 地形 → P50 战术 → P10 探索  │
-   │             + MPC 微规划（内核有 20 倍余量，可试推 30 帧）         │
+   │  快环 30 Hz：P100 安全 → P90 地形 → P80 脱困 → P50 推进           │
    └───────────────────────────┬──────────────────────────────────────┘
-                               │ 8 bit 按键
+                               │ 8 bit 按键 + ttl
    ┌───────────────────────────▼──────────────────────────────────────┐
-   │  内核 60 Hz：nes-py 9.0.1 独立子进程（step 0.826 ms = 1210 fps）  │
+   │  内核 60 Hz：nes-py 9.0.1 子进程（step 0.7~0.8 ms）               │
    └──────────────────────────────────────────────────────────────────┘
 ```
 
-三个线程：A 内核 60 Hz（绝不阻塞）、B 快环 30 Hz、C 慢环 ~1.5 Hz。
-
 ---
 
-## 实测数字（ThinkBook X G2 / Ultra 9 285H / 16 核 / 无独显）
+## 实测数字
 
 | 环节 | 实测 | 说明 |
 |---|---|---|
-| nes-py `step()` | **0.826 ms**（1210 fps） | MMC3 ROM，60 Hz 只用 5% CPU |
-| YOLO11n | 12.7 / 19.3 / 31.5 / 52.7 ms | imgsz = 256 / 320 / 416 / 640 |
-| Laya（1 问） | 333 ms | — |
-| Laya（2 问，常驻） | **593 ms** | 每多一问 +265 ms |
-| Laya（5 问） | 1387 ms | 初稿的错误配置 |
-| Laya 首次加载 | 4.7~14.9 s | 取决于页缓存 |
+| nes-py `step()` | **0.70~0.82 ms** | 60 Hz 只用 5% 左右 CPU |
+| YOLO11n OpenVINO GPU（COCO） | **2.93 ms** | imgsz=320，Arc iGPU |
+| YOLO11n OpenVINO GPU（SMB 2 类） | **4.22 ms** | `models/fc_smb1_openvino_model` |
+| Laya（2 问，CPU） | **0.52~0.58 s** | 常驻档 |
+| Laya（5 问，CPU） | 1.39~1.84 s | 初稿配置，已废弃 |
+| SMB 启动到 1-1 | **~273 帧 / 4.7 s** | 等待 90 + Start 3 + 关卡介绍 180 |
+| 内核重放 | 120/180 帧逐像素一致 | 冒险岛2 / 马里奥 |
+| **Laya + 规则（默认，900 帧）** | **p50 10.7 ms / p99 27.5 ms** | max world x=899，deaths=2，53 次 policy 更新 |
+| **规则-only（900 帧）** | **p50 11.8 ms / p99 14.9 ms** | max world x=899，deaths=1 |
+| **Laya + MPC（900 帧）** | **p50 14.9 ms / p99 109.0 ms** | max world x=701；21 次 probe / 7 次成功；deaths=2 |
+| **一命求解器（probe/plan）** | 每步约 2~4 s | world x=**1560**，真实生命仍为 2；第二个水管/坑前无安全计划 |
 
-两条被实测推翻的原设计：
+**进度口径**：SMB `$03AD` 是屏幕 x，`$071C` 是相机滚动；world x = `$03AD + $071C`。
+旧 smoke 看到的 `x≈112` 是镜头锁定，不是卡住；修正后 world x 才能反映真实推进。
 
-- 「Laya 前向 70~110 ms」→ 实际差 6~20 倍，已作废。
-- 「慢环 5 Hz」→ 实际 1.5 Hz（砍问题数换来的），见 §3.0。
-- 「state 塞满 512 token」→ 202 字符置信度 0.848，417 字符只剩 0.328，**越少越好**，见 §4.3。
-
----
-
-## 目录结构
-
-```
-docs/system-design.md      设计文档（主交付物）
-src/fca/
-  encode/state.py          L2 状态编码器（已实现）
-  kernel/                  L0 nes-py 子进程封装        ← 未开始
-  perceive/                L1 YOLO 推理               ← 未开始
-  decide/                  L3 Laya 客户端 + L4 规则快环 ← 未开始
-  act/                     按键映射与动作宏            ← 未开始
-  loop.py                  三线程主循环                ← 未开始
-scripts/probe_*.py         一次性标定脚本（保留作证据）
-scripts/survey_roms.py     ROM 可运行性普查
-data/rom_survey_9x.json    279 个 ROM 的普查结果
-models/yolo11n.pt          YOLO 权重（gitignore，见下）
-```
+**指标纠正**：`0.848` 是 `answer_confidence`（max prob），同一 202 字符 state 的校准 `confidence` 是 **0.611**。
+新的 `encode(style="laya")` 已经对齐到 **205 字符、p_max=0.953 / conf=0.842**；旧 compact 格式 221 字符只有
+`p_max≈0.50 / conf≈0.15`。双环现在默认用 `laya` 格式，`scripts/calibrate_encoder.py` 可复现。
 
 ---
 
-## 环境搭建
-
-两套虚拟环境，因为 nes-py 9.x 要求 Python ≥ 3.13，而当前 torch / ultralytics 生态在 3.12 更稳。
+## 快速开始
 
 ```bash
-# 内核环境（Python 3.14，只装 nes-py）
+# 内核环境（Python 3.14）
 uv venv --python 3.14 .venv314
 .venv314/bin/pip install -r requirements-core.txt
 
-# 感知 / 决策环境（Python 3.12，torch + ultralytics + laya）
+# 感知/决策环境（Python 3.12）
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements-perceive.txt
-```
 
-模型与权重（均需从 `hf-mirror.com` 走，直连 HF 不通）：
-
-```bash
-export HF_ENDPOINT=https://hf-mirror.com
-mkdir -p models
-wget -O models/yolo11n.pt https://hf-mirror.com/Ultralytics/YOLO11/resolve/main/yolo11n.pt
-```
-
-Laya 权重在首次 `laya.load("convaiinnovations/laya")` 时自动下载（约 808 MB）。
-
-若 torch 报动态库缺失：
-
-```bash
+# torch 动态库
 export LD_LIBRARY_PATH=~/miniforge3/lib/python3.12/site-packages/nvidia/cu13/lib:$LD_LIBRARY_PATH
+export HF_ENDPOINT=https://hf-mirror.com
+
+# YOLO 权重 + OpenVINO GPU 导出
+wget -O models/yolo11n.pt https://hf-mirror.com/Ultralytics/YOLO11/resolve/main/yolo11n.pt
+.venv/bin/python - <<'PY'
+from ultralytics import YOLO
+YOLO("models/yolo11n.pt").export(format="openvino", imgsz=320)
+PY
+
+# 探测后端
+.venv/bin/python -m fca.accel
+
+# 完整双环：内核 60 Hz + 快环 30 Hz + Laya 慢环（首次加载 ~6 s）
+PYTHONPATH=src .venv/bin/python -m fca.loop --game supermario --frames 600
+
+# 只跑规则快环（不加载 Laya）
+PYTHONPATH=src .venv/bin/python -m fca.play --game supermario --frames 600
+PYTHONPATH=src .venv/bin/python -m fca.loop --game supermario --frames 600 --no-laya
+
+# MPC 实验（默认关闭；probe 帧 p99 会升高）
+PYTHONPATH=src .venv/bin/python -m fca.loop --game supermario --frames 600 --yolo --mpc
+
+# 一命前瞻求解器（probe 时内核暂停，适合离线/慢速）
+PYTHONPATH=src .venv/bin/python -m fca.solver --game supermario --max-frames 900
+
+# 生成 SMB 自动标注数据集（OAM/RAM → YOLO）
+PYTHONPATH=src .venv/bin/python scripts/collect_smb_dataset.py --frames 900
+
+# 训练 + 导出 OpenVINO（训练 CPU，推理 GPU）
+PYTHONPATH=src .venv/bin/python scripts/train_yolo_smb.py --epochs 3
+
+# 带 YOLO 实体源的双环
+PYTHONPATH=src .venv/bin/python -m fca.loop --game supermario --frames 600 --yolo
+
+# 编码器 A/B（p_max vs 校准 confidence）
+PYTHONPATH=src .venv/bin/python scripts/calibrate_encoder.py
+
+# 单测
+PYTHONPATH=src .venv/bin/python -m pytest -q
 ```
 
 ### ROM
 
-**ROM 不入库**（版权物）。本机 ROM 库在 `~/Documents/FC游戏/roms/`。
-`scripts/survey_roms.py` 会逐个 ROM 起子进程试跑并记录结果：
+ROM 不入库（版权物）。本机 ROM 库在 `~/Documents/FC游戏/roms/`。
+2 个 iNES 1.0 header 坏掉的 ROM 可用 `scripts/fix_rom_header.py` 修到 `data/roms_fixed/`；脚本会跳过 NES 2.0（byte 12~15 是扩展字段，不能清零）。
 
 ```bash
 .venv314/bin/python scripts/survey_roms.py --json data/rom_survey_9x.json
@@ -135,24 +193,98 @@ export LD_LIBRARY_PATH=~/miniforge3/lib/python3.12/site-packages/nvidia/cu13/lib
 
 ---
 
+## 目录结构
+
+```
+configs/games.toml          每游戏启动序列/玩家锚点/进度指标
+docs/system-design.md       设计文档
+src/fca/
+  contracts.py              跨层数据契约
+  accel.py                  OpenVINO / torch 后端探测
+  config.py                 GameProfile 加载
+  play.py                   规则快环 smoke
+  loop.py                   完整双环（内核 + 快环 + Laya 慢环）
+  solver.py                 一命前瞻求解器（probe/plan + 生命门控）
+  kernel/                   L0：worker 子进程 + client + 共享内存协议
+  perceive/                 L1：OAM/帧差基线 + YOLO OpenVINO
+  encode/state.py           L2：状态编码器（compact / laya）
+  decide/rules.py           L4：规则快环
+  decide/laya_client.py     L3：Laya 客户端（单问 action / 2 问 intent+risk）
+  decide/policy.py          Policy 仲裁 + PolicyStore
+  decide/slow_loop.py       SlowLoop 2 问 + ActionLoop 单问 action（non-blocking）
+  act/                      按键位表 + 宏状态机
+tests/                      51 项单测/集成测试
+scripts/survey_roms.py      ROM 可运行性普查
+scripts/collect_smb_dataset.py  OAM/RAM 自动标注
+scripts/train_yolo_smb.py       YOLO 训练 + OpenVINO 导出
+scripts/calibrate_encoder.py    Laya state A/B
+data/rom_survey_9x.json     原始普查（209/279）
+data/rom_survey_fixed.json  修 header 后普查（211/279）
+data/yolo/                  自动生成数据集（gitignore）
+```
+
+---
+
+## 性能（2026-10-25 实测，同一台机器）
+
+| 配置 | 显示 FPS | 说明 |
+|---|---|---|
+| 全量：YOLO + Laya action + OAM + 渲染 | **30.3** | viewer 目标 30 Hz |
+| 关 Laya，保留 YOLO | 29.8 | YOLO 每帧推理被 30 Hz 预算吸收 |
+| 关 Laya/YOLO，仅 OAM + 渲染（scale 3） | 30.0 | 之前 20.5 |
+
+结论很明确：**18 FPS 的主因不是 YOLO、Laya 或内核，而是 viewer 每帧末尾无脑
+`sleep(1/30)`**，把 8~22 ms 的处理时间又额外加了 33 ms。改成按截止时间补 sleep 后，
+全量稳定 30 FPS。内核仍是 60 Hz 独立子进程（step 0.826 ms），Laya 仍是 3 Hz
+（单问 267~550 ms），两者都不在显示瓶颈上。
+
+另外两处启动/稳定性开销：
+
+- Laya 已缓存的 808 MB 权重在联网校验时实测卡过 60 s+；`LayaClient` 检测到
+  HF 缓存后默认 `HF_HUB_OFFLINE=1`，实测装载 **5.6 s**。首次下载仍需联网；
+  可用 `HF_HUB_OFFLINE=0` 强制在线。
+- 原 viewer 的 `lives0` 只在启动时赋值，掉命后每帧重复打印
+  `LIFE_LOST 2->1`，并和 game-over 重启循环一起放大日志；现在只在生命值
+  变化时打印一次。`journalctl` 没有 OOM 记录，exit 137 更像 supervisor 的
+  输出/生命周期限制，而不是内核 OOM；修完日志后仍需观察长跑。
+
+进一步可选优化（当前 30 FPS 下不急）：
+
+- YOLO 从每帧降到每 2~3 帧（state 本来 3 Hz，框显示 10~15 Hz 够用），省 ~3 ms。
+- Laya 挪到独立进程，彻底消除它和 viewer 的 GIL/CPU 争用；当前 30.3 FPS
+  说明还没被争用卡住，收益主要在 60 FPS 显示目标。
+- Laya int8/ONNX 或更小的问题集（M5），把 267 ms 压到 100 ms 量级。
+- 降低 `--scale` 只是 20.5→24.4 FPS 的次因；现在不是瓶颈。
+
+---
+
 ## 里程碑
 
 | 阶段 | 目标 | 状态 |
 |---|---|---|
-| M1 | 内核封装 + 快照复现性验证 | 未开始 |
-| M2 | YOLO 感知 + 自建 sprite 数据集 | 未开始 |
-| M3 | 端到端跑通超级马里奥 1-1（存活 30 秒） | 未开始 |
-| M4 | Laya 少样本微调 | 未开始 |
-| M5 | 蒸馏到快环，覆盖更多 ROM | 未开始 |
+| M1 | 内核封装 + 快照复现性 | ✅ 子进程/共享内存/动作位表/重放验证 |
+| M2a | 感知契约 + OAM/几何基线 | ✅ 可跑；M3 用它解耦 YOLO |
+| M2b | 自动标注 + YOLO 单游戏训练 | 🟡 1200 帧/4 类，all 0.663、block 0.838；item 0，未达 0.85 |
+| M3 | 双环冒烟（存活 30 s + 推进） | 🟡 world x 899、p99 27.5 ms（默认），但 deaths=2；MPC opt-in 反而 701/109 ms |
+| M4 | Laya 微调 | ❌ 未开始 |
+| M5 | 10 游戏 + 蒸馏 + ONNX | ❌ 未开始 |
 
 ---
 
 ## 已知风险
 
-- Laya 慢到 1.84 s/次（5 问配置）→ 已通过「常驻 2 问」缓解到 593 ms。
-- `dump_state` 不复现 → MPC 这条加分项直接砍掉，不影响主线。
-- 67/279 个 ROM 是冷门 mapper（74 / 245 / 241 / 15 / 112 等），nes-py 不支持，只能换模拟器。
-- COCO 预训练 YOLO 在 FC 画面上大概率漏检 → 见上面「三个尚未验证的假设」。
+- 规则快环在 SMB 1-1 会掉进第一个坑/卡水管；需要更好的地形感知或 Laya 仲裁，不能靠调参数硬过。
+- Laya 单问 `action` 约 3 Hz（实测 267~550 ms），快环 30 Hz 执行；零样本动作质量有限，安全/反射规则保留更高优先级。
+- Laya 零样本在 SMB 上 intent 恒为 `advance_right`，risk 多为 `rush`；`jump_plan` 也经常低置信，规则 fallback 到 `auto`（2 tile 内起跳）。
+- 4 类 YOLO 的 `item` 只有 1 个 val 实例，mAP=0；窗口里的道具框仍是 OAM 红帽启发式，不能算 YOLO 识别。
+- YOLO 训练只覆盖 SMB 1-1；跨关卡/跨游戏前必须扩数据，不能把当前权重当通用感知。
+- MPC 已改为 opt-in：当前 SMB 配置下它把 max_x 从 899 降到 701、p99 从 27.5 升到 109 ms。需要异步 probe 或预算裁剪后才值得默认开启。
+- 一命求解器到 world x=1560 后所有候选都会掉命，说明通用动作集在第二个水管/坑前不够；需要关卡地图/路线表，而不是继续加候选。
+- OAM 跟踪在玩家跳跃/敌人重叠时会拆簇；SMB 用 `$03AD/$03B8` 做玩家框锚点，其他游戏需要各自的 `GameProfile` 或视觉跟踪。
+- `wall_ahead_t` 的颜色启发式会把背景山丘当墙；SMB 现在开启 `wall_jump`（B 助跑跳），误跳通常无害，但仍需 tile 地图消除误判。
+- Laya 零样本置信度会波动（同一局面 p_max 0.5~0.95）；仲裁已用校准 confidence 门控，但 M4 微调前不能依赖它做关键决策。
+- 67/279 个 ROM 是冷门 mapper（74 / 245 / 241 / 15 / 112 等），nes-py 不支持；1 个 PAL 不支持。
+- NPU 需要 `render` 组权限和 `libze_intel_npu`，当前不可用。
 
 ## 许可
 
