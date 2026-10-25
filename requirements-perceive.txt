@@ -1,0 +1,15 @@
+# 感知 / 决策环境：Python 3.12
+#   python3.12 -m venv .venv
+#   .venv/bin/pip install -r requirements-perceive.txt
+#
+# 若 torch 报动态库缺失：
+#   export LD_LIBRARY_PATH=~/miniforge3/lib/python3.12/site-packages/nvidia/cu13/lib:$LD_LIBRARY_PATH
+#
+# 权重下载必须走镜像，直连 HF 不通：
+#   export HF_ENDPOINT=https://hf-mirror.com
+numpy>=2.0
+torch>=2.14
+torchvision>=0.19
+ultralytics>=8.4
+opencv-python>=5.0
+laya==0.4.14

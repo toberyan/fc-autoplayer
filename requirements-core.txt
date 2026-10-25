@@ -1,0 +1,8 @@
+# 内核环境：nes-py 9.x 要求 Python >= 3.13（实测 3.14 可用）
+#   uv venv --python 3.14 .venv314
+#   .venv314/bin/pip install -r requirements-core.txt
+#
+# 为什么必须 9.x：8.2.1 不支持 mapper 4（MMC3），本机 279 个 ROM 里 92 个（33%）栽在这上面；
+# 且 8.2.1 在 numpy 2 下会因 uint8*int 溢出拒绝所有 ROM。详见 docs/system-design.md 附录 A.2。
+nes-py==9.0.1
+numpy>=2.0

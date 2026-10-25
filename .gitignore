@@ -1,0 +1,40 @@
+# 虚拟环境（.venv 含 torch，3.7G）
+.venv/
+.venv314/
+.venv3*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 模型权重：体积大，按 README 的下载命令重新获取
+models/*.pt
+models/*.onnx
+models/*.safetensors
+models/*.gguf
+
+# ROM / 游戏镜像 —— 版权物，绝不入库
+*.nes
+*.NES
+*.fds
+*.unf
+*.unif
+data/roms/
+data/roms_fixed/
+
+# 运行产物
+runs/
+*.log
+*.mp4
+*.png
+!docs/**/*.png
+
+# 缓存
+.cache/
+.pytest_cache/
+.ruff_cache/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store

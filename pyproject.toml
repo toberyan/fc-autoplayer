@@ -1,0 +1,25 @@
+[project]
+name = "fca"
+version = "0.1.0"
+description = "FC (NES) 自动玩家：YOLO 感知 + Laya 决策 + nes-py 内核"
+readme = "README.md"
+requires-python = ">=3.12"
+# 依赖分两套虚拟环境装（nes-py 9.x 要 Py>=3.13，torch 生态在 3.12 更稳），
+# 所以这里不声明 dependencies，按需装 requirements-core.txt / requirements-perceive.txt。
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["fca", "fca.encode"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

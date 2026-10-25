@@ -1,0 +1,2792 @@
+[
+ {
+  "path": "262合一/其它类/[124] 挖掘.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[125] 挖金.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[126] 水管工马里奥.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[127] 杀戮战场.nes",
+  "size": 49168,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[128] 忍者茶茶丸.nes",
+  "size": 32784,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 16,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[129] 敲冰块.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[130] 前线大作战.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[131] 气球大战.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[132] 马里奥兄弟.nes",
+  "size": 49168,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[133] 快乐猫.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[134] 救火英雄.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[135] 赌马.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[136] 大力水手.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[137] 打空气.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/其它类/[138] 爱的小屋.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/冒险类/[139] 冒险岛.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/冒险类/[140] 冒险岛3 中文版.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM header zero fill bytes are not zero. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/_rom.py\", line 49, in __init__ | raise ValueError(\"ROM header zero fill bytes are not zero.\") | ValueError: ROM header zero fill bytes are not zero.",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": false
+ },
+ {
+  "path": "262合一/冒险类/[141] 冒险岛2 中文版.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[253] 忍者特训.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[254] 热血足球联盟 中文.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[255] 热血新记录 中文版.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[256] 热血物语 中文版.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[257] 热血进行曲.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[258] 热血躲避球.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[259] 热血传说 中文版.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[260] 马戏团.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[261] 街头小子.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/动作类/[262] 阿拉丁.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/合集类/[244] 口袋妖怪四合一.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[096] 中东战争.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[097] 星空飞箭.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[098] 星际战机.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[099] 小蜜蜂.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[100] 未来小子.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[101] 双鹰.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[102] 双鹰 乔兄弟的复仇.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[103] 双翼人.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[104] 沙罗曼蛇2.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 25. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 25. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 25,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[105] 三只小猪.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[106] 龙魂新的传说.nes",
+  "size": 786464,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 88. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 88. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 88,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[107] 烈火92.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[108] 加纳战机.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[109] 红巾特攻队.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[110] 飞人战士.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[111] 帝国战机.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 23. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 23. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 23,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[112] 大蜜蜂.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[113] 大金刚jR.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[114] 大金刚.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[115] 大金刚3.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[116] 超越地平线.nes",
+  "size": 786464,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[117] 超时空要塞.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[118] 超级铁板阵 加索布之谜.nes",
+  "size": 163856,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[119] 兵蜂.nes",
+  "size": 49168,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[120] 兵蜂3.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 22. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 22. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 22,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[121] q版沙罗曼蛇.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[122] 1944.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/射击类/[123] 1942.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[031] 最终幻想3.nes",
+  "size": 1048592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[032] 最终幻想2.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[033] 最终幻想1.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[034] 最游记之唐三藏.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[035] 重装机兵.nes",
+  "size": 786448,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 512,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[036] 战国群雄传.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[037] 岳飞传.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 15,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[038] 勇者斗恶龙8.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 242. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 242. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 242,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[039] 勇者斗恶龙7.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[040] 勇者斗恶龙6.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[041] 勇者斗恶龙5.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 256,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[042] 勇者斗恶龙4.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 256,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[043] 异形之太空探险者.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[044] 杨家将.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[045] 寻秦记.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[046] 笑傲江湖.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 15,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[047] 侠客情 荆轲刺秦王.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[048] 武林外传.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[049] 无尽的任务(里见八犬传).nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[050] 威洛传奇.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[051] 外星战士2.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 15,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[052] 外星战士1.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 242. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 242. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 242,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[053] 吞食天地2.nes",
+  "size": 655376,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 640,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[054] 吞食天地1.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[055] 天使之翼2.nes",
+  "size": 786448,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 512,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[056] 天神之剑.nes",
+  "size": 786448,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 512,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[057] 唐伯虎点秋香.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[058] 汤姆历险记.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[059] 泰坦尼克号.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 34. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 34. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 34,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[060] 丝路传奇 恒格电子.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[061] 水浒传.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 249. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 249. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 249,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[062] 圣火列传.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 240. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 240. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 240,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[063] 神探柯南(赤川次郎之幽灵列车).nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[064] 少年游侠.nes",
+  "size": 786448,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 512,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[065] 上海大亨.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 15,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[066] 三十六计.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 249. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 249. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 249,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[067] 三国志.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 252. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 252. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 252,
+  "prg_kb": 256,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[068] 皮诺槽的复苏.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[069] 魔神法师.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[070] 魔法门之英雄无敌.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[071] 魔道士阴谋.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[072] 盟军赶死队.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[073] 绿野仙踪.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[074] 龙珠英雄(半熟英雄).nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[075] 林则徐禁烟.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[076] 绝代双娇.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[077] 荆轲新传.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 240. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 240. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 240,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[078] 混沌世界.nes",
+  "size": 786448,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 512,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[079] 怪物制造者2.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[080] 哥伦布传.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[081] 疯狂鸡蛋仔.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[082] 封神榜 伏魔三太子.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 246. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 246. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 246,
+  "prg_kb": 512,
+  "chr_kb": 512,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[083] 夺宝小英豪 光明与黑暗传说.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 249. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 249. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 249,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[084] 东方传说 封印岛.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[085] 第2次超级机器人大战.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 74. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 74,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[086] 帝国风暴.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[087] 地道战.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[088] 大战略.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[089] 大话西游.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 15,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[090] 创世纪英雄.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[091] 楚留香 香帅传奇之血海飘零.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[092] 楚汉争霸.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[093] 宠物 翡翠.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/智力类/[094] 爆笑三国.nes",
+  "size": 1048592,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 15. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 15,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/未分类/[142] 竞速类 -南极大冒险.nes",
+  "size": 32784,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 16,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/未分类/[143] 竞速类 -公路赛车.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/未分类/[150] 角色类 -绿色兵团.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[245] 真本西游记.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 112,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[246] 幽游白书 魔界最强列传.nes",
+  "size": 655376,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 115. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 115. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 115,
+  "prg_kb": 128,
+  "chr_kb": 512,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[247] 星际武士.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[248] 武士魂.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[249] 三国志 群雄争霸.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 112,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[250] 三国志4赤壁风云.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 117. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 117. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 117,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[251] 龙珠z 超武斗传2.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 91. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 91. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 91,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/格斗类/[252] 筋肉人.nes",
+  "size": 32784,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[001] 撞球传说.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[002] 中国象棋.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[003] 智慧方块.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[004] 月宫桌球.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[005] 异域诛魂.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[006] 耀奇之神奇蛋仔.nes",
+  "size": 163856,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[007] 小红帽.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[008] 围棋大战.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[009] 网球.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[010] 挖地雷.nes",
+  "size": 32784,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 32,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[011] 特库摩世界杯足球赛.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 64,
+  "chr_kb": 64,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[012] 坦克大战.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[013] 台湾16张麻将.nes",
+  "size": 49168,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 113. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 113. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 113,
+  "prg_kb": 32,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[014] 四川麻将 制服篇.nes",
+  "size": 98320,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 64,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[015] 杀虫大战.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[016] 扑克.nes",
+  "size": 57360,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 24,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[017] 泡泡龙2.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[018] 美女拳.nes",
+  "size": 163856,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 243. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 243. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 243,
+  "prg_kb": 32,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[019] 玛莉医生.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[020] 花式撞球 中文版.nes",
+  "size": 188432,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 56,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[021] 汉堡包.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[022] 俄罗斯方块.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[023] 东风.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[024] 电视玛琾.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[025] 弹珠台.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[026] 弹射球.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[027] 锄大d.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 64,
+  "chr_kb": 64,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[028] 吃豆小精灵.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[029] aV麻雀俱乐部.nes",
+  "size": 98320,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 66. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 66. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 66,
+  "prg_kb": 64,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/桌面类/[030] 75宾果.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/竞速类/[144] 兴奋自动二轮.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/竞速类/[145] 企鹅先生 冒险之旅.nes",
+  "size": 24592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 16,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/竞速类/[146] 碰碰车.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/竞速类/[147] 九七港京拉力赛车.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/竞速类/[148] 机器猫.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/竞速类/[149] f1赛车.nes",
+  "size": 32784,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[151] 总决战.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[152] 雪人兄弟.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[153] 星之卡比 星之泉物语.nes",
+  "size": 786448,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[154] 新人.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[155] 小美人鱼.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[156] 西天取经.nes",
+  "size": 131088,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 241. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 241,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[157] 西天取经2.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[158] 脱狱.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[159] 兔宝宝2.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 85. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 85. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 85,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[160] 兔宝宝1.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 23. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 23. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 23,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[161] 屠龙记4.nes",
+  "size": 196624,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 64,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[162] 突然君.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[163] 铁血战士.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[164] 特救指令.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[165] 淘气厨师 食物的世界.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[166] 汤姆和杰瑞和塔菲.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[167] 泰坦尼克号.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[168] 松鼠大作战2.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[169] 松鼠大作战1.nes",
+  "size": 786464,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[170] 双截龙.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[171] 双截龙3.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[172] 双截龙2.nes",
+  "size": 327696,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 160,
+  "chr_kb": 160,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[173] 守护者坦克.nes",
+  "size": 98320,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 64,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[174] 时空小子.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[175] 圣铃传说.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[176] 圣斗士星矢 黄金传说完结篇.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[177] 神勇小白兔.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[178] 三目童子.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[179] 三国志 赤壁之战.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 112,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[180] 忍者神龟3.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 25. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 25. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 25,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[181] 忍者神龟2.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[182] 忍者龙剑传3.nes",
+  "size": 344080,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 208,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[183] 忍者龙剑传2.nes",
+  "size": 335888,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 200,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[184] 忍者 阿修罗之章.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[185] 忍.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[186] 人间兵器.nes",
+  "size": 303120,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 168,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[187] 七宝奇谋.nes",
+  "size": 49168,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 16,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[188] 平成bT帝国战.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 19. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 19. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 19,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[189] 霹雳神兵.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[190] 纽约大拳猫.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[191] 鸟人战队.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[192] 魔法总动员.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[193] 米老鼠 大冒险.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[194] 梦之勇士(睡梦英雄).nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[195] 洛克人x.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[196] 洛克人eXiLe.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 256,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[197] 洛克人.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[198] 洛克人6 史上最长的战斗.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[199] 洛克人5 布鲁斯的圈套.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[200] 洛克人4 新的野心.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[201] 洛克人3 dRwIlY的末日.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[202] 洛克人2 dRwIlY之谜.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 256,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[203] 龙之忍者.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 19. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 19. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 19,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[204] 雷霆任务.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 64. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 64. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 64,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[205] 蜡笔小新.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 117. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 117. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 117,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[206] 快杰洋枪丸3.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 65. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 65. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 65,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[207] 快杰洋枪丸2.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 32. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 32. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 32,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[208] 快打旋风.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[209] 口袋里的魔鬼.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[210] 剑王.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[211] 假面的忍者 赤影.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[212] 魂斗罗x 中文.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[213] 魂斗罗8(星际魂斗罗).nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[214] 魂斗罗7.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM header zero fill bytes are not zero. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/_rom.py\", line 49, in __init__ | raise ValueError(\"ROM header zero fill bytes are not zero.\") | ValueError: ROM header zero fill bytes are not zero.",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": false
+ },
+ {
+  "path": "262合一/角色类/[215] 魂斗罗6中文.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[216] 魂斗罗3 中文.nes",
+  "size": 278544,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 144,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[217] 魂斗罗2 中文.nes",
+  "size": 786464,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[218] 魂斗罗1.nes",
+  "size": 270352,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 23. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 23. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 23,
+  "prg_kb": 128,
+  "chr_kb": 136,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[219] 黄帝 涿鹿之战.nes",
+  "size": 393232,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 112. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 112,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[220] 荒野大镖客.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[221] 花丸.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[222] 虎穴行动.nes",
+  "size": 786464,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[223] 黑客.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[224] 光之神话.nes",
+  "size": 131215,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[225] 古墓丽影.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[226] 恶魔之剑.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[227] 恶魔城.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[228] 斗者的挽歌.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[229] 东方的传说（萨尔达传说）.nes",
+  "size": 131088,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 245. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 245,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[230] 赤影战士.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[231] 城堡探险.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[232] 成龙之龙.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[233] 成龙踢馆.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[234] 超级马利兄弟.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[235] 超级马里奥兄弟3.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[236] 超级宝宝.nes",
+  "size": 262160,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 25. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 25. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 25,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[237] 超惑星战记.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[238] 蝙蝠侠.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[239] 包青天.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 248. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 248. please see https://github.com/Kautenja/nes-py/issues/28 for more information",
+  "mapper": 248,
+  "prg_kb": 256,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[240] 埃及.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 3,
+  "prg_kb": 32,
+  "chr_kb": 32,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[241] 阿尔戈斯战士.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[242] jUjU传说.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 256,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/角色类/[243] fC原人.nes",
+  "size": 393232,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 256,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "262合一/音乐类/[095] 金曲kTv.nes",
+  "size": 1048592,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 1024,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Bobl.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 69,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": false
+ },
+ {
+  "path": "Famidash.nes",
+  "size": 2359312,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 2048,
+  "chr_kb": 256,
+  "header_pad_zero": false
+ },
+ {
+  "path": "Hyperbeatz.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "L Abbaye des Morts.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": false
+ },
+ {
+  "path": "Light From Within.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 30. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 30. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 30,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Nova the Squirrel.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 256,
+  "chr_kb": 0,
+  "header_pad_zero": false
+ },
+ {
+  "path": "Old Towers NES Famicom.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 4,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Oopi s Quest.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "PROTO DERE .NES (1) v2.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 30. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 30. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 30,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "PROTO DERE .NES (2) v2.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Raven s Gate v2.nes",
+  "size": 262160,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 128,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Slaughter v3.nes",
+  "size": 40976,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 0,
+  "prg_kb": 32,
+  "chr_kb": 8,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Spacegulls.nes",
+  "size": 65552,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 2,
+  "prg_kb": 64,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Super Bat Puncher Demo.nes",
+  "size": 131088,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 128,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "Super Tilt Bro.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM is PAL. PAL is not supported. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 104, in __init__ | raise ValueError('ROM is PAL. PAL is not supported.') | ValueError: ROM is PAL. PAL is not supported.",
+  "mapper": 2,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": false
+ },
+ {
+  "path": "The Adventures of Panzer v2.nes",
+  "size": 524304,
+  "status": "error",
+  "detail": "ValueError: ROM has an unsupported mapper number 30. please see https://github.com/Kautenja/nes-py/issues/28 for more information. @ File \"/home/toberyan/workspace/fc-autoplayer/.venv314/lib/python3.14/site-packages/nes_py/nes_env.py\", line 108, in __init__ | raise ValueError(msg.format(rom.mapper)) | ValueError: ROM has an unsupported mapper number 30. please see https://github.com/Kautenja/nes-py/issues/28 for more information.",
+  "mapper": 30,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ },
+ {
+  "path": "What Remains.nes",
+  "size": 524304,
+  "status": "runnable",
+  "detail": "",
+  "mapper": 1,
+  "prg_kb": 512,
+  "chr_kb": 0,
+  "header_pad_zero": true
+ }
+]
