@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 from collections import deque
 
@@ -16,6 +17,26 @@ from fca.act.buttons import Button, pack
 from fca.config import load_profile
 from fca.kernel.client import KernelClient, run_boot
 from fca.perceive.oam import OamPerception
+
+STUCK_PLANS = 5                  # 连续未前进的计划次数上限
+ALIVE_CONFIRM_FRAMES = 200       # 存活确认帧数
+ALIVE_MISS_FRAMES = 12           # 玩家框连续消失帧数
+
+
+def _ram_world_x(ram, profile) -> float | None:
+    """RAM 世界的玩家 x：屏幕 x + 合成滚动量。地址未配置时返回 None。
+
+    与 probe 的 x_commit 同源，避免拿 OAM 的 float 像素 x 去比 RAM 的整数 x
+    （两者差 1~3 px 会让“原地不动”被判成“退步”）。
+    """
+    if profile.player_x_addr < 0:
+        return None
+    scroll = 0
+    if profile.scroll_x_addr >= 0 and profile.scroll_page_addr >= 0:
+        scroll = (int(ram[profile.scroll_x_addr])
+                  + 256 * int(ram[profile.scroll_page_addr]))
+    return float(int(ram[profile.player_x_addr]) + scroll)
+
 
 
 class OneLifeSolver:
@@ -51,6 +72,14 @@ class OneLifeSolver:
         self.planning_failed = False
         self.failed = False
         self.failure = ""
+        self.nonadv_streak = 0
+        self.regress_plans = 0
+        self.alive_confirmed = False
+        self.commit_frames = self.block_frames
+        if self.commit_frames > self.horizon:
+            raise ValueError(
+                f"block_frames({self.commit_frames}) 必须 <= horizon({self.horizon})"
+            )
 
     def _candidates(self) -> list[list[list[int]]]:
         adv, jump, left = self.adv, self.jump, self.left
@@ -93,24 +122,113 @@ class OneLifeSolver:
 
     @staticmethod
     def _safe(result: dict) -> bool:
-        """掉命、消失或掉出屏幕的候选不进入比较集合。"""
-        if bool(result.get("lost_life", False)):
+        """掉命/消失/掉出屏幕过滤（已不参与 _choose 的排序键，仅供外部调用兼容）。"""
+        if bool(result.get("dead", result.get("lost_life", False))):
             return False
         x, y = int(result.get("x", 0)), int(result.get("y", 0))
         return not ((x == 0 and y == 0) or y > 244 or y < 0)
 
     def _choose(self, results: list[dict]) -> dict | None:
-        safe = [r for r in results if self._safe(r)]
-        if not safe:
+        """按字典序选计划：活着 > 死；同活按执行终点 x_commit；再按 world_x。
+
+        没有任何 dead=False 的候选时返回 None（“全部候选都死”由 run() 的
+        _judge_plan 负责翻译成失败文案）。
+        """
+        if not results:
+            return None
+        live = [
+            r for r in results
+            if not bool(r.get("dead", False)) and self._safe(r)
+        ]
+        if not live:
             return None
 
         def key(r: dict) -> tuple:
-            # 进度优先；动作类别只在进度相同时打破平局。
-            short = int(r.get("candidate", -1)) in self._primary
-            return (int(r.get("max_world_x", -1)), int(r.get("world_x", -1)),
-                    0 if short else 1)
+            return (not bool(r.get("dead", False)),
+                    int(r.get("x_commit", r.get("x", -1))),
+                    int(r.get("world_x", -1)),
+                    -int(r.get("dead_frame", -1)))
 
-        return max(safe, key=key)
+        return max(live, key=key)
+
+    def _judge_plan(self, best: dict | None, current_world_x: float,
+                    nonadv_streak: int) -> tuple[int, str]:
+        """返回 (新的 nonadv_streak, failure)。failure == "" 表示接受该计划并执行。
+
+        best is None 或 best['dead'] 为真 ⇒ 全部候选都死（活的一定赢排序）。
+        其余情况一律接受，即使 x_commit 小于历史最大值——先退后助跑需要这个口子；
+        连续 STUCK_PLANS 次没前进才判 stuck。
+        """
+        if best is None or bool(best.get("dead", False)):
+            return nonadv_streak, f"all candidates dead at wx={current_world_x:.0f}"
+        if int(best.get("x_commit", -1)) > current_world_x:
+            return 0, ""
+        streak = nonadv_streak + 1
+        if streak >= STUCK_PLANS:
+            return streak, f"stuck: {STUCK_PLANS} consecutive non-advancing plans"
+        return streak, ""
+
+    def _scan_alive(self, next_packet, *, lives_addr: int, start_lives: int,
+                    player_present=None, frames: int = ALIVE_CONFIRM_FRAMES,
+                    miss_frames: int = ALIVE_MISS_FRAMES) -> dict:
+        """停止后空按 frames 帧，确认角色仍然活着。
+
+        硬事实只有两条：$075A 变化，或玩家框连续消失 miss_frames 帧。
+        next_packet 是取帧回调（可抛异常，由调用方处理），player_present 为
+        None 时关闭“框消失”规则（旗杆/切关期间框会正常消失）。
+        """
+        miss = 0
+        miss_max = 0
+        lives_final = int(start_lives)
+        n = 0
+        for i in range(max(0, int(frames))):
+            pkt = next_packet()
+            n = i + 1
+            if lives_addr is not None and int(lives_addr) >= 0:
+                lives_final = int(pkt.ram[int(lives_addr)])
+                if int(start_lives) >= 0 and lives_final != int(start_lives):
+                    return {"alive_confirmed": False, "failure": "death after stop",
+                            "lives_final": lives_final, "frames": n,
+                            "miss_max": miss_max}
+            if player_present is not None:
+                try:
+                    present = bool(player_present(pkt))
+                except Exception:  # noqa: BLE001 - 判框失败按“没有玩家”处理
+                    present = False
+                if present:
+                    miss = 0
+                else:
+                    miss += 1
+                    miss_max = max(miss_max, miss)
+                    if miss >= int(miss_frames):
+                        return {"alive_confirmed": False,
+                                "failure": "death after stop",
+                                "lives_final": lives_final, "frames": n,
+                                "miss_max": miss_max}
+        return {"alive_confirmed": True, "failure": "", "lives_final": lives_final,
+                "frames": n, "miss_max": miss_max}
+
+    def _result_stats(self, processed: int, elapsed_s: float) -> dict:
+        """最终 stats：既有 15 个键 + regress_plans + alive_confirmed。"""
+        return {
+            "processed": processed,
+            "probes": self.probes,
+            "max_world_x": round(self.max_world_x, 1),
+            "final_world_x": round(self.final_world_x, 1),
+            "lives_start": self.lives_start,
+            "lives_final": self.lives_final,
+            "start_level": self.start_level,
+            "life_lost": self.life_lost,
+            "planning_failed": self.planning_failed,
+            "one_life": not self.life_lost and self.alive_confirmed,
+            "goal_reached": self.goal_reached,
+            "transition_level": self.transition_level,
+            "level_clear": self.level_clear,
+            "failure": self.failure,
+            "elapsed_s": round(elapsed_s, 2),
+            "regress_plans": self.regress_plans,
+            "alive_confirmed": self.alive_confirmed,
+        }
 
     @staticmethod
     def level_progress(
@@ -139,6 +257,55 @@ class OneLifeSolver:
         if frame_id - goal_frame > timeout:
             return True, False, current_level, "goal reached but no level transition"
         return True, False, current_level, ""
+
+    def _say(self, msg: str) -> None:
+        """运行期诊断一律走 stderr：stdout 留给 runner 的 JSON（C5）。"""
+        if not self.quiet:
+            print(msg, file=sys.stderr, flush=True)
+
+    def _confirm_alive(self, k, percep) -> None:
+        """返回前的存活确认：跑完当前计划，空按 ALIVE_CONFIRM_FRAMES 帧再看硬事实。
+
+        实测依据：旧版在 one_life=True 之后 208 帧才掉命（
+        docs/diagnosis-why-never-perfect.md §1），所以“没跑到确认帧”不许报绿。
+        """
+        if self.failed or self.life_lost:
+            return
+        # 旗杆/切关序列里玩家框会正常消失，这两个状态下只认 $075A（A6）。
+        box_ok = (not self.goal_reached) and (not self.level_clear)
+
+        def has_player(pkt) -> bool:
+            pf = percep.update(pkt.ram, pkt.screen, pkt.frame_id)
+            return pf.player is not None and pf.player.box is not None
+
+        try:
+            # 1) 取消未完成的计划：worker 收到空 segments 会把 bits 置 0 并清空队列
+            k.plan([], expect_frame_id=None)
+            # 2) 空按：ttl 略大于确认帧数，确保全程 bits==0
+            k.send(0, ttl=ALIVE_CONFIRM_FRAMES + 4, macro="alive_check")
+        except Exception as exc:  # noqa: BLE001 - 确认失败按“未确认”处理
+            self.alive_confirmed = False
+            if not self.failure:
+                self.failure = f"alive check failed: {exc}"
+            return
+        try:
+            scan = self._scan_alive(
+                lambda: k.latest_frame(timeout=1.0),
+                lives_addr=self.profile.lives_addr,
+                start_lives=self.lives_final,
+                player_present=(lambda pkt: has_player(pkt)) if box_ok else None,
+            )
+        except Exception as exc:  # noqa: BLE001 - 含 TimeoutError
+            self.alive_confirmed = False
+            if not self.failure:
+                self.failure = f"alive check failed: {exc}"
+            return
+        self.alive_confirmed = bool(scan["alive_confirmed"])
+        self.lives_final = int(scan["lives_final"])
+        if not self.alive_confirmed:
+            self.life_lost = True
+            self.failed = True
+            self.failure = scan["failure"] or "death after stop"
 
     def run(self, frame_hook=None) -> dict:
         p = self.profile
@@ -171,8 +338,7 @@ class OneLifeSolver:
                 self.failed = True
                 self.failure = (f"unexpected start level {self.start_level} "
                                 f"!= expected {p.level_value}")
-            if not self.quiet:
-                print(f"solver start lives={self.lives_start} level={self.start_level} "
+            self._say(f"solver start lives={self.lives_start} level={self.start_level} "
                       f"goal_x={p.goal_x}")
 
             processed = 0
@@ -256,6 +422,7 @@ class OneLifeSolver:
                         scroll_page_addr=p.scroll_page_addr,
                         lives_addr=p.lives_addr,
                         horizon=self.horizon,
+                        commit_frames=self.commit_frames,
                         timeout=12.0,
                     )
                 except Exception as exc:  # noqa: BLE001
@@ -265,32 +432,38 @@ class OneLifeSolver:
                     break
                 self.probes += 1
                 best = self._choose(results)
-                if not self.quiet:
-                    print(f"probe={self.probes} wx={wx:.0f} best={best}")
-                if best is None:
+                ram_x = _ram_world_x(pkt.ram, p)
+                cur_world_x = wx if ram_x is None else ram_x
+                self._say(f"probe={self.probes} wx={wx:.0f} cur={cur_world_x:.0f} "
+                          f"best={best}")
+                nonadv, why = self._judge_plan(best, cur_world_x, self.nonadv_streak)
+                self.nonadv_streak = nonadv
+                if why:
                     self.planning_failed = True
                     self.failed = True
-                    self.failure = f"all candidates failed at wx={wx:.0f}"
+                    self.failure = why
                     if not self.quiet:
                         for r in results:
-                            print(f"  cand={r.get('candidate')} x={r.get('x')} y={r.get('y')} "
-                                  f"wx={r.get('world_x')} max={r.get('max_world_x')} "
-                                  f"lives={r.get('lives')} lost={r.get('lost_life')} "
-                                  f"done={r.get('done')}")
+                            self._say(
+                                f"  cand={r.get('candidate')} x={r.get('x')} "
+                                f"y={r.get('y')} wx={r.get('world_x')} "
+                                f"commit=({r.get('x_commit')},{r.get('y_commit')}) "
+                                f"gnd={r.get('on_ground_commit')} "
+                                f"dead={r.get('dead')}/{r.get('dead_frame')}/"
+                                f"{r.get('dead_reason')} lives={r.get('lives')} "
+                                f"lost={r.get('lost_life')} done={r.get('done')}")
                         try:
                             import cv2
                             cv2.imwrite("/tmp/fc_solver_fail.png",
                                         cv2.cvtColor(pkt.screen, cv2.COLOR_RGB2BGR))
-                            print("saved /tmp/fc_solver_fail.png")
+                            self._say("saved /tmp/fc_solver_fail.png")
                         except Exception:
                             pass
                     break
-                if int(best.get("max_world_x", -1)) <= self.max_world_x:
-                    self.planning_failed = True
-                    self.failed = True
-                    self.failure = (f"no progress at wx={wx:.0f}: "
-                                    f"best={best.get('max_world_x')}")
-                    break
+                assert best is not None
+                if int(best["x_commit"]) <= cur_world_x:
+                    # 被接受但没有前进（如先退后助跑）：允许，但要记账
+                    self.regress_plans += 1
 
                 segments = self._truncate(
                     self._candidates()[int(best["candidate"])]
@@ -311,23 +484,8 @@ class OneLifeSolver:
                 processed += 1
                 time.sleep(1 / 30)
 
-            return {
-                "processed": processed,
-                "probes": self.probes,
-                "max_world_x": round(self.max_world_x, 1),
-                "final_world_x": round(self.final_world_x, 1),
-                "lives_start": self.lives_start,
-                "lives_final": self.lives_final,
-                "start_level": self.start_level,
-                "life_lost": self.life_lost,
-                "planning_failed": self.planning_failed,
-                "one_life": not self.life_lost,
-                "goal_reached": self.goal_reached,
-                "transition_level": self.transition_level,
-                "level_clear": self.level_clear,
-                "failure": self.failure,
-                "elapsed_s": round(time.perf_counter() - t0, 2),
-            }
+            self._confirm_alive(k, percep)
+            return self._result_stats(processed, time.perf_counter() - t0)
         finally:
             k.close()
 

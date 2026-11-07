@@ -30,6 +30,29 @@ class KernelError(RuntimeError):
     pass
 
 
+def _probe_payload(
+    pid: int,
+    candidates,
+    *,
+    horizon: int,
+    x_addr: int,
+    y_addr: int,
+    scroll_x_addr: int,
+    scroll_page_addr: int,
+    lives_addr: int,
+    commit_frames: int,
+) -> dict:
+    """生成 probe 命令。commit_frames 是“第几帧采 x_commit”，内核据此排序。"""
+    return {
+        "cmd": "probe", "id": int(pid), "candidates": candidates,
+        "horizon": int(horizon), "x_addr": int(x_addr), "y_addr": int(y_addr),
+        "scroll_x_addr": int(scroll_x_addr),
+        "scroll_page_addr": int(scroll_page_addr),
+        "lives_addr": int(lives_addr),
+        "commit_frames": int(commit_frames),
+    }
+
+
 class KernelClient:
     """一个 ROM 一个内核进程。`with KernelClient(rom) as k:`。"""
 
@@ -254,22 +277,35 @@ class KernelClient:
         scroll_page_addr: int = -1,
         lives_addr: int = -1,
         horizon: int = 30,
+        commit_frames: int = 0,
         timeout: float = 3.0,
     ) -> list[dict]:
-        """让内核在快照上回放候选动作，返回每条轨迹的玩家坐标。"""
+        """让内核在快照上回放候选动作，返回每条轨迹的玩家坐标与死亡判决。
+
+        commit_frames 指定“采 x_commit 的那一帧”；0 表示与 horizon 同长（默认，
+        与旧行为一致）。越界时在起任何线程/子进程之前抛 ValueError。
+        """
+        horizon = int(horizon)
+        commit_frames = int(commit_frames)
+        if commit_frames == 0:
+            commit_frames = horizon
+        if not (1 <= commit_frames <= horizon):
+            raise ValueError(
+                f"commit_frames 必须满足 0 或 1 <= commit_frames <= horizon({horizon})，"
+                f"得到 {commit_frames}"
+            )
         with self._probe_lock:
             self._probe_id += 1
             pid = self._probe_id
             q: queue.Queue = queue.Queue(maxsize=1)
             self._probes[pid] = q
         try:
-            self._send_raw({
-                "cmd": "probe", "id": pid, "candidates": candidates,
-                "horizon": int(horizon), "x_addr": int(x_addr), "y_addr": int(y_addr),
-                "scroll_x_addr": int(scroll_x_addr),
-                "scroll_page_addr": int(scroll_page_addr),
-                "lives_addr": int(lives_addr),
-            })
+            self._send_raw(_probe_payload(
+                pid, candidates,
+                horizon=horizon, x_addr=x_addr, y_addr=y_addr,
+                scroll_x_addr=scroll_x_addr, scroll_page_addr=scroll_page_addr,
+                lives_addr=lives_addr, commit_frames=commit_frames,
+            ))
             try:
                 msg = q.get(timeout=timeout)
             except queue.Empty as exc:

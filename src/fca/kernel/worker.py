@@ -43,6 +43,45 @@ def _publish(buf, index: int, obs: np.ndarray, ram: np.ndarray,
     return next_index
 
 
+# ---------- probe 前缀死亡判定常量（契约见 docs/diagnosis-why-never-perfect.md） ----------
+FALL_Y = 240            # y >= 240 视为掉出画面
+FALL_STREAK = 3         # 连续 y>=FALL_Y 的帧数阈值
+WRAP_DROP = 120         # y_prev - y_cur > 120 视为 uint8 回绕（实测 255 -> 4）
+RESPAWN_X = 8           # 回到起点时的 x 阈值
+RESPAWN_MAX_X = 100     # 必须先越过这个 x 才算“回去过”
+DEFAULT_COMMIT_FRAMES = 80
+
+
+def _death_reason(
+    *,
+    x: int,
+    y: int,
+    y_prev: int | None,
+    world_scroll: int,
+    max_x: int,
+    lives: int,
+    initial_lives: int,
+    use_lives: bool,
+    fall_streak: int,
+) -> str:
+    """命中返回 'life' | 'fell' | 'respawn'，否返回 ''。判据顺序 life -> fell -> respawn。
+
+    三条硬事实（任一命中即判死）：
+      L1 生命值 $075A 与 probe 开始时不同；
+      L2 y >= FALL_Y 连续 >= FALL_STREAK 帧，或相邻两帧 y 出现 uint8 回绕式骤降；
+      L3 此前越过 RESPAWN_MAX_X、当前 x <= RESPAWN_X 且合成滚动量为 0（回到关卡起点）。
+    """
+    if use_lives and int(lives) != int(initial_lives):
+        return "life"
+    if int(y) >= FALL_Y and int(fall_streak) >= FALL_STREAK:
+        return "fell"
+    if y_prev is not None and int(y_prev) - int(y) > WRAP_DROP:
+        return "fell"
+    if int(max_x) > RESPAWN_MAX_X and int(x) <= RESPAWN_X and int(world_scroll) == 0:
+        return "respawn"
+    return ""
+
+
 def _probe(
     env,
     snap,
@@ -53,11 +92,14 @@ def _probe(
     scroll_x_addr: int = -1,
     scroll_page_addr: int = -1,
     lives_addr: int = -1,
+    commit_frames: int = DEFAULT_COMMIT_FRAMES,
 ) -> list[dict]:
-    """从当前快照试候选动作序列，返回每条轨迹的 RAM 玩家位置。
+    """从当前快照试候选动作序列，返回每条轨迹的 RAM 玩家位置与判决。
 
     不推进真实游戏：每个候选前 load_state(snap)，全部结束后再 restore。
-    这是 3.5.2 的 MPC 最小实现，候选由快环给，内核只负责回放和测坐标。
+    与旧版的最大区别：逐帧判死（L1/L2/L3），命中即停止该候选剩余步进，
+    同时记下 dead/dead_frame/dead_reason 与第 commit 帧的坐标（x_commit 等），
+    让“被排序的量”与“被执行的量”是同一个点。
     """
     use_scroll = scroll_x_addr >= 0 and scroll_page_addr >= 0
     use_lives = lives_addr >= 0
@@ -69,6 +111,8 @@ def _probe(
     initial_lives = (
         int(env.ram_values([lives_addr])[0]) if use_lives else -1
     )
+    horizon = max(1, int(horizon))
+    commit = min(max(1, int(commit_frames)), horizon)
     results: list[dict] = []
     try:
         for ci, segments in enumerate(candidates):
@@ -77,8 +121,21 @@ def _probe(
             max_x = -1
             max_world_x = -1
             min_lives = 255
+            cur_lives = initial_lives
             done = False
             n = 0
+            y_prev: int | None = None
+            fall_streak = 0
+            dead = False
+            dead_frame = -1
+            dead_reason = ""
+            world = 0
+            world_scroll = 0
+            cx = cy = 0
+            cog = False
+            last_cog = False
+            have_commit = False
+            last_good = (0, 0, False)
             rv = np.zeros(len(addrs), dtype=np.uint8)
             for seg in segments:
                 bits, frames = int(seg[0]) & 0xFF, int(seg[1])
@@ -89,24 +146,54 @@ def _probe(
                     n += 1
                     rv = np.asarray(env.ram_values(addrs), dtype=np.uint8)
                     x, y = int(rv[0]), int(rv[1])
-                    world = x + (int(rv[2]) + 256 * int(rv[3]) if use_scroll else 0)
+                    world_scroll = (
+                        int(rv[2]) + 256 * int(rv[3]) if use_scroll else 0
+                    )
+                    world = x + world_scroll
+                    if use_lives:
+                        cur_lives = int(rv[-1])
+                        min_lives = min(min_lives, cur_lives)
                     max_x = max(max_x, x)
                     max_world_x = max(max_world_x, world)
-                    if use_lives:
-                        min_lives = min(min_lives, int(rv[-1]))
+                    dy = (y - y_prev) if y_prev is not None else 0
+                    last_cog = (dy == 0 and y < FALL_Y)     # A3：纵向位移代理
+                    if y >= FALL_Y:
+                        fall_streak += 1
+                    else:
+                        fall_streak = 0
+                    reason = _death_reason(
+                        x=x, y=y, y_prev=y_prev, world_scroll=world_scroll,
+                        max_x=max_x, lives=cur_lives, initial_lives=initial_lives,
+                        use_lives=use_lives, fall_streak=fall_streak,
+                    )
+                    if reason:
+                        dead, dead_frame, dead_reason = True, n - 1, reason
+                        if not have_commit:
+                            cx, cy, cog = last_good       # 死亡前最后一帧
+                        break
+                    last_good = (world, y, last_cog)
+                    if not have_commit and n == commit:
+                        cx, cy, cog = world, y, last_cog
+                        have_commit = True
+                    y_prev = y
                     if terminated or truncated:
                         done = True
                         break
-                if done or n >= horizon:
+                if dead or done or n >= horizon:
                     break
-            world = x + (int(rv[2]) + 256 * int(rv[3]) if use_scroll else 0)
+            if not dead and not have_commit and n > 0:
+                # 候选总帧数 < commit：取最后一帧
+                cx, cy, cog = world, y, last_cog
             results.append({
                 "candidate": ci, "x": x, "y": y, "max_x": max_x,
                 "world_x": world, "max_world_x": max_world_x,
-                "lives": int(rv[-1]) if use_lives else -1,
+                "lives": cur_lives if use_lives else -1,
                 "min_lives": int(min_lives) if use_lives else -1,
                 "lost_life": bool(use_lives and min_lives < initial_lives),
                 "done": done, "frames": n,
+                "dead": dead, "dead_frame": dead_frame, "dead_reason": dead_reason,
+                "x_commit": int(cx), "y_commit": int(cy),
+                "on_ground_commit": bool(cog),
             })
     finally:
         env.load_state(snap)
@@ -241,6 +328,7 @@ def main(argv: list[str] | None = None) -> int:
                                     int(msg.get("scroll_x_addr", -1)),
                                     int(msg.get("scroll_page_addr", -1)),
                                     int(msg.get("lives_addr", -1)),
+                                    int(msg.get("commit_frames", DEFAULT_COMMIT_FRAMES)),
                                 )
                                 if conn is not None:
                                     conn.send(encode_stats(event="probe", id=pid,

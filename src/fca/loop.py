@@ -25,6 +25,34 @@ from fca.perceive.oam import OamPerception
 from fca.perceive.structured import to_world_state
 
 
+def _ram_lives(pkt, profile) -> int:
+    """生命值以 RAM 的 $075A 为准；地址未配置时回退配置常量。"""
+    if profile.lives_addr < 0:
+        return int(profile.lives)
+    return int(pkt.ram[profile.lives_addr])
+
+
+def merge_entities(base, extra, *, iou_threshold: float = 0.5) -> list:
+    """OAM 实体与 YOLO 实体合并（返回新列表，不改入参）。
+
+    规则：base 中与某条 extra 同类（kind 相同）且 IoU > 阈值的位置被 extra 覆盖，
+    其余 extra 追加。刻意保留 OAM 的全部实体（含 enemy/pit），避免“整体替换”
+    让 pit/wall 这类只由 OAM 给的判定凭空变少。
+    """
+    merged = list(base)
+    for e in extra:
+        hit = -1
+        for i, b in enumerate(merged):
+            if b.kind == e.kind and b.box.iou(e.box) > iou_threshold:
+                hit = i
+                break
+        if hit >= 0:
+            merged[hit] = e
+        else:
+            merged.append(e)
+    return merged
+
+
 class DualLoop:
     def __init__(
         self,
@@ -213,8 +241,9 @@ class DualLoop:
                         e for e in detector.predict(pkt.screen) if e.kind != "player"
                     ]
                     if yolo_entities:
-                        pf.entities = yolo_entities
-                        pf.meta["entities_source"] = "yolo"
+                        # 合并而不是整体替换：OAM 的 block/pipe/pit 不能被 YOLO 抹掉
+                        pf.entities = merge_entities(pf.entities, yolo_entities)
+                        pf.meta["entities_source"] = "oam+yolo"
                     else:
                         pf.meta["entities_source"] = "oam"
                 if pf.player is None:
@@ -274,7 +303,7 @@ class DualLoop:
                         pf,
                         game=profile.name,
                         level=profile.level,
-                        lives=profile.lives,
+                        lives=_ram_lives(pkt, profile),
                         elapsed_s=pkt.frame_id // 60,
                         goal=profile.goal,
                         recent_actions=self._actions,
