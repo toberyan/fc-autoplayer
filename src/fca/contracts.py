@@ -154,6 +154,8 @@ class Policy:
     risk_conf: float = 0.0
     source: str = "rules"
     needs_review: bool = False
+    observed_frame: int = 0
+    expires_frame: int = 0
     updated_at: float = 0.0
 
 
@@ -187,6 +189,9 @@ class GameProfile:
     scroll_x_addr: int = -1
     scroll_page_addr: int = -1
     lives_addr: int = -1
+    level_addr: int = -1
+    level_value: int = -1
+    target_level: int = -1
     goal_x: int = 0
     player_w: int = 16
     player_h: int = 32

@@ -161,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         bits = 0
         ttl = 0
         started = False
+        paused = False
         recv_buf = b""
         last_step_ms = 0.0
         next_stats = time.perf_counter() + args.stats_every
@@ -195,22 +196,41 @@ def main(argv: list[str] | None = None) -> int:
                             bits = ttl = 0
                             plan_segments.clear()
                             plan_frames = 0
+                            paused = False
                             continue
                         if msg.get("cmd") == "plan":
-                            plan_segments = deque(
+                            pid = int(msg.get("id", 0))
+                            expect = msg.get("expect_frame_id")
+                            if expect is not None and int(expect) != frame_id:
+                                if conn is not None:
+                                    conn.send(encode_stats(
+                                        event="plan_ack", id=pid, frame_id=frame_id,
+                                        error=f"stale plan: expected frame {expect}, now {frame_id}",
+                                    ))
+                                continue
+                            segments = [
                                 (int(seg[0]) & 0xFF, int(seg[1]))
                                 for seg in msg.get("segments", [])
                                 if int(seg[1]) > 0
-                            )
+                            ]
+                            plan_segments = deque(segments)
                             if plan_segments:
                                 bits, plan_frames = plan_segments.popleft()
                                 ttl = 0
                             else:
                                 bits, plan_frames = 0, 0
                             last_cmd = "plan"
+                            paused = False
+                            if conn is not None:
+                                conn.send(encode_stats(
+                                    event="plan_ack", id=pid, frame_id=frame_id,
+                                    frames=sum(n for _, n in segments),
+                                ))
                             continue
                         if msg.get("cmd") == "probe":
                             pid = int(msg.get("id", 0))
+                            # 搜索期间固定快照：不推进游戏，直到 plan/ack 或 quit。
+                            paused = True
                             try:
                                 res = _probe(
                                     env, env.dump_state(),
@@ -223,10 +243,12 @@ def main(argv: list[str] | None = None) -> int:
                                     int(msg.get("lives_addr", -1)),
                                 )
                                 if conn is not None:
-                                    conn.send(encode_stats(event="probe", id=pid, results=res))
+                                    conn.send(encode_stats(event="probe", id=pid,
+                                                           frame_id=frame_id, results=res))
                             except Exception as exc:  # noqa: BLE001
                                 if conn is not None:
-                                    conn.send(encode_stats(event="probe", id=pid, error=repr(exc)))
+                                    conn.send(encode_stats(event="probe", id=pid,
+                                                           frame_id=frame_id, error=repr(exc)))
                             continue
                         if "bits" in msg:
                             bits = int(msg["bits"]) & 0xFF
@@ -238,6 +260,9 @@ def main(argv: list[str] | None = None) -> int:
                     break
 
             if not started:
+                time.sleep(0.001)
+                continue
+            if paused:
                 time.sleep(0.001)
                 continue
 

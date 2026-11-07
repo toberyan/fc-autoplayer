@@ -16,12 +16,12 @@
 | 共享契约 `contracts.py` | ✅ `PerceptionFrame` / `ActionCommand` / `Policy` / `GameProfile` |
 | 内核 `kernel/` | ✅ `.venv314` 子进程 + 共享内存 + Unix socket；SMB 重放 120 帧逐像素一致 |
 | 动作层 `act/` | ✅ NES 位表、宏状态机、单测 |
-| 感知 `perceive/` | 🟡 OAM + 4 类 YOLO（player/enemy/block/item）；block mAP50=0.838，item 样本不足 |
+| 感知 `perceive/` | 🟡 OAM + 10 类 YOLO；mAP50=0.535，ground/block/pit 可用，pipe/item/goal/koopa 样本不足 |
 | 快环 `decide/rules.py` | 🟡 能跑，能推进/躲坑/脱困；M3 存活验收尚未达标 |
 | 编码器 `encode/state.py` | ✅ `compact` + `laya` 两种格式；laya 205 字符实测 `p_max=0.953 / conf=0.842` |
 | Laya 慢环 | 🟡 `ActionLoop` 单问 `action` 约 3 Hz，快环 30 Hz 立即执行；坑/墙时 `jump_plan`，规则预留 2 tile 助跑 |
 | 端到端 1-1 | 🟡 双环 900 帧 world x=899、p99 27.5 ms；deaths=2，未正式判定 1/4 |
-| 一命求解器 `solver.py` | 🟡 前瞻搜索到 world x=1560、生命未减；第二个水管/坑前无安全计划，未通关 |
+| 一命求解器 `solver.py` | 🟡 前瞻搜索到 world x=1556、生命未减；probe/plan 绑定后仍为 `no progress`，未通关 |
 
 真实代码已不止一个模块：`src/fca/{contracts,accel,config,play,loop}.py` + `kernel/` + `act/` + `perceive/` + `decide/`。
 
@@ -35,26 +35,37 @@
 
 ## YOLO 数据集与短训练
 
-`scripts/collect_smb_dataset.py` 从 SMB 1-1 自动标注了 **1200 帧**，现在 4 类：
-`player` / `enemy_walker` / `question_block` / `item`。`scripts/train_yolo_smb.py`
-训练 4 epochs（CPU）：
+`scripts/collect_smb_dataset.py` 从 SMB 1-1 自动标注了 **300 帧**
+（240 train / 60 val），当前 10 类：
 
-| class | mAP50 | 说明 |
+```text
+player, enemy_walker, question_block, item, pipe,
+pit, ground, goal, coin, enemy_koopa
+```
+
+`scripts/train_yolo_smb.py` 训练 3 epochs（CPU）后，
+整体 precision 0.865、recall 0.469、mAP50 **0.535**、mAP50-95 0.339。
+
+| 类别 | mAP50-95 | 状态 |
 |---|---:|---|
-| player | 0.591 | 仍有漏检 |
-| enemy_walker | 0.668 | — |
-| question_block | **0.838** | 问号箱/空中砖块，窗口实测 0.97 |
-| item | 0.0 | 只有 1 个 val 实例，样本严重不足 |
-| all | **0.663** | mAP50-95=0.524 |
+| ground | 0.793 | 可用 |
+| question_block | 0.700 | 可用 |
+| pit | 0.521 | 可用 |
+| enemy_walker | 0.317 | 偏弱 |
+| coin | 0.202 | 伪标噪声，需重训 |
+| player | 0.177 | 偏弱 |
+| pipe | 0 | 仅 14 个训练标签 |
+| item | 0 | 仅 4 个标签 |
+| goal | — | 无验证标签 |
+| enemy_koopa | — | 无验证标签 |
 
 **关键修复：RGB/BGR**。训练图由 `cv2.imwrite` 写成 BGR；推理时内核给的是 RGB。
-之前直接把 RGB 喂给 Ultralytics，颜色通道反了，所以“YOLO 什么都识别不到”。
 `YoloDetector.predict` 现在先做 RGB→BGR，问号箱/玩家立即恢复检测。
 
-结论：4 类闭环成立，问号箱已可用；**item 类还不能算可用**，当前窗口中的道具框
-仍由 OAM 红帽/米色底启发式提供。M2b 的 0.85 验收未过，item 需要专门补数据。
+结论：10 类闭环是实验性的；ground/block/pit 可用，pipe/item/goal/koopa
+仍然不能算可用。验证集按相邻帧每 5 张切分，指标偏乐观，后续需按局/关卡区域划分。
 
-权重：`models/fc_smb4.pt`、`models/fc_smb4_openvino_model/`（均 gitignore）。
+权重：`models/fc_smb11.pt`、`models/fc_smb11_openvino_model/`（均 gitignore）。
 
 ## 加速：Arc iGPU 已用上，NPU 暂不可用
 
@@ -63,7 +74,7 @@
 | 路径 | 延迟（SMB 240×256 帧，imgsz=320） | 说明 |
 |---|---:|---|
 | YOLO11n OpenVINO **GPU**（COCO） | **2.93 ms** 中位 / 11.68 ms p90 | 默认路径 |
-| YOLO11n OpenVINO **GPU**（SMB 4 类） | **7.10 ms** 中位 / 13.26 ms p90 | `models/fc_smb4_openvino_model`，`--yolo` |
+| YOLO11n OpenVINO **GPU**（SMB 10 类） | **7.10 ms** 中位 / 13.26 ms p90 | `models/fc_smb11_openvino_model`，`--yolo` |
 | YOLO11n OpenVINO CPU | 13.01 ms 中位 | 回退 |
 | YOLO11n PyTorch CPU | 8.45 ms 中位 | 旧路径 |
 
@@ -213,7 +224,7 @@ src/fca/
   decide/policy.py          Policy 仲裁 + PolicyStore
   decide/slow_loop.py       SlowLoop 2 问 + ActionLoop 单问 action（non-blocking）
   act/                      按键位表 + 宏状态机
-tests/                      51 项单测/集成测试
+tests/                      69 项单测/集成测试
 scripts/survey_roms.py      ROM 可运行性普查
 scripts/collect_smb_dataset.py  OAM/RAM 自动标注
 scripts/train_yolo_smb.py       YOLO 训练 + OpenVINO 导出
@@ -264,7 +275,7 @@ data/yolo/                  自动生成数据集（gitignore）
 |---|---|---|
 | M1 | 内核封装 + 快照复现性 | ✅ 子进程/共享内存/动作位表/重放验证 |
 | M2a | 感知契约 + OAM/几何基线 | ✅ 可跑；M3 用它解耦 YOLO |
-| M2b | 自动标注 + YOLO 单游戏训练 | 🟡 1200 帧/4 类，all 0.663、block 0.838；item 0，未达 0.85 |
+| M2b | 自动标注 + YOLO 单游戏训练 | 🟡 300 帧/10 类，all 0.535、ground 0.793；pipe/item 0，未达 0.85 |
 | M3 | 双环冒烟（存活 30 s + 推进） | 🟡 world x 899、p99 27.5 ms（默认），但 deaths=2；MPC opt-in 反而 701/109 ms |
 | M4 | Laya 微调 | ❌ 未开始 |
 | M5 | 10 游戏 + 蒸馏 + ONNX | ❌ 未开始 |
@@ -276,7 +287,7 @@ data/yolo/                  自动生成数据集（gitignore）
 - 规则快环在 SMB 1-1 会掉进第一个坑/卡水管；需要更好的地形感知或 Laya 仲裁，不能靠调参数硬过。
 - Laya 单问 `action` 约 3 Hz（实测 267~550 ms），快环 30 Hz 执行；零样本动作质量有限，安全/反射规则保留更高优先级。
 - Laya 零样本在 SMB 上 intent 恒为 `advance_right`，risk 多为 `rush`；`jump_plan` 也经常低置信，规则 fallback 到 `auto`（2 tile 内起跳）。
-- 4 类 YOLO 的 `item` 只有 1 个 val 实例，mAP=0；窗口里的道具框仍是 OAM 红帽启发式，不能算 YOLO 识别。
+- 10 类 YOLO 的 pipe/item 标签只有 13/3 个训练实例，goal/enemy_koopa 无验证标签；窗口里的道具框仍可能来自 OAM 红帽启发式，不能算 YOLO 识别。
 - YOLO 训练只覆盖 SMB 1-1；跨关卡/跨游戏前必须扩数据，不能把当前权重当通用感知。
 - MPC 已改为 opt-in：当前 SMB 配置下它把 max_x 从 899 降到 701、p99 从 27.5 升到 109 ms。需要异步 probe 或预算裁剪后才值得默认开启。
 - 一命求解器到 world x=1560 后所有候选都会掉命，说明通用动作集在第二个水管/坑前不够；需要关卡地图/路线表，而不是继续加候选。

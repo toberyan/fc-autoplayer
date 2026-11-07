@@ -70,10 +70,27 @@ def test_mpc_probe_restores_state():
             assert {"candidate", "x", "y", "max_x", "done", "frames",
                     "lost_life", "min_lives"} <= set(item)
             assert item["frames"] <= 30
-        # 回滚后内核仍能正常出帧
+        # probe 会暂停内核；plan 必须绑定快照帧号并恢复推进
+        frame = k.last_probe_frame
+        assert frame >= 0
+        k.plan([[pack(Button.RIGHT), 1]], expect_frame_id=frame, timeout=3.0)
         pkt = k.latest_frame(timeout=2.0)
         assert pkt.screen.shape == (240, 256, 3)
         assert pkt.ram.shape == (2048,)
+
+
+def test_stale_plan_is_rejected():
+    with KernelClient(PROFILE.rom, realtime=True, max_frames=500) as k:
+        run_boot(k, PROFILE)
+        k.probe([[[pack(Button.RIGHT), 4]]], x_addr=PROFILE.player_x_addr,
+                y_addr=PROFILE.player_y_addr, lives_addr=PROFILE.lives_addr,
+                horizon=4, timeout=5.0)
+        frame = k.last_probe_frame
+        assert frame >= 0
+        with pytest.raises(Exception):
+            k.plan([[pack(Button.RIGHT), 1]], expect_frame_id=frame - 1, timeout=3.0)
+        ack = k.plan([[pack(Button.RIGHT), 1]], expect_frame_id=frame, timeout=3.0)
+        assert ack is not None and ack["frame_id"] == frame
 
 
 def test_replay_is_bit_identical():

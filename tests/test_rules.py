@@ -1,5 +1,5 @@
 from fca.act.buttons import Button, pack
-from fca.contracts import Box, Entity, PerceptionFrame, PlayerState
+from fca.contracts import Box, Entity, PerceptionFrame, PlayerState, Policy
 from fca.decide.rules import RuleController
 
 
@@ -133,6 +133,27 @@ def test_projectile_dodge():
         entities=[Entity("projectile", Box(58, 168, 8, 8))],
     )
     assert RuleController().step(pf).reason == "dodge"
+
+
+def test_expired_laya_action_is_ignored():
+    rc = RuleController()
+    rc.policy = Policy(action="run_right", action_p=0.9, action_conf=0.9,
+                       expires_frame=50)
+    d = rc.step(_pf(100, 40))
+    assert d.reason != "laya_run"
+    assert d.reason == "advance_right"
+
+
+def test_expired_policy_target_does_not_retreat():
+    rc = RuleController()
+    rc.policy = Policy(target="retreat", expires_frame=5)
+    assert rc.step(_pf(10, 40)).reason == "advance_right"
+
+
+def test_expired_policy_jump_plan_does_not_block_pit():
+    rc = RuleController()
+    rc.policy = Policy(jump_plan="back_up", expires_frame=5)
+    assert rc.step(_pf(10, 40, pit=2, pit_distance=1)).reason == "pit_jump"
 
 
 def test_pit_behind_forbids_backup():

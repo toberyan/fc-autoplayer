@@ -22,7 +22,12 @@ player_y_addr = 0x03B8
 scroll_x_addr = 0x071C
 scroll_page_addr = 0x071A
 lives_addr = 0x075A
-# 1-1 旗杆约 2984px；求解器到 2900 视为接近终点。
+# SMB 当前关卡号；1-1=0、1-2=1。清关必须看到它变化，不能只看 goal_x。
+level_addr = 0x075F
+level_value = 0
+# 1-1 清关必须看到关卡号切到 1（1-2 的编号）。
+target_level = 1
+# 1-1 旗杆约 2984px；2900 只是“进入终点区域”，不是清关证据。
 goal_x = 2900
 # B 是跑步；助跑跳才能过第一个坑/水管。
 advance_bits = "right,b"
@@ -49,11 +54,13 @@ goal = "flag right"
 goal_x = 2900
 level_addr = 0x075F
 expected_level = 0
+target_level = 1
 
 [[supermario.levels]]
 id = "1-2"
 level = "1-2"
 goal = "flag right"
-goal_x = 0
+# goal_x 尚未测量；缺失时 runner 必须拒绝运行，不能回退 1-1 的 2900。
 level_addr = 0x075F
 expected_level = 1
+target_level = 2

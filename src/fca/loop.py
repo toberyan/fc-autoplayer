@@ -115,10 +115,15 @@ class DualLoop:
             return
 
         self.mpc_calls += 1
+        safe = [r for r in results if not r.get("done")]
+        if not safe:
+            self._mpc_cooldown_until = pkt.frame_id + 60
+            if not self.quiet:
+                print(f"[mpc] all candidates done x={x0:.0f}")
+            return
         best = max(
-            results,
-            key=lambda x: (0 if not x.get("done") else 1,
-                           x.get("max_world_x", -1), x.get("world_x", -1)),
+            safe,
+            key=lambda x: (x.get("max_world_x", -1), x.get("world_x", -1)),
         )
         if best.get("max_world_x", -1) > x0 + 2:
             self._mpc_plan = deque(

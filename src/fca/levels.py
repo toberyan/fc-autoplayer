@@ -31,9 +31,10 @@ class LevelSpec:
     id: str
     level: str
     goal: str
-    goal_x: int
+    goal_x: int | None = None
     level_addr: int = -1
     expected_level: int = -1
+    target_level: int = -1
     boot: tuple = ()
     advance_bits: int | None = None
 
@@ -52,7 +53,7 @@ def load_levels(game: str, path: str | Path | None = None) -> list[LevelSpec]:
             id=str(raw.get("level", game)),
             level=str(raw.get("level", "")),
             goal=str(raw.get("goal", "")),
-            goal_x=int(raw.get("goal_x", 0)),
+            goal_x=int(raw["goal_x"]) if "goal_x" in raw else None,
             level_addr=int(raw.get("level_addr", -1)),
         )]
     out: list[LevelSpec] = []
@@ -63,9 +64,10 @@ def load_levels(game: str, path: str | Path | None = None) -> list[LevelSpec]:
             id=str(item.get("id", item.get("level", ""))),
             level=str(item.get("level", "")),
             goal=str(item.get("goal", raw.get("goal", ""))),
-            goal_x=int(item.get("goal_x", 0)),
+            goal_x=int(item["goal_x"]) if "goal_x" in item else None,
             level_addr=int(item.get("level_addr", raw.get("level_addr", -1))),
             expected_level=int(item.get("expected_level", -1)),
+            target_level=int(item.get("target_level", raw.get("target_level", -1))),
             boot=tuple(_parse_boot(s) for s in item.get("boot", [])),
             advance_bits=(
                 pack(item["advance_bits"]) if isinstance(item["advance_bits"], str)
@@ -86,6 +88,10 @@ class LevelOutcome:
     failure: str
     probes: int
     elapsed_s: float
+    goal_reached: bool = False
+    level_value: int = -1
+    life_lost: bool = False
+    planning_failed: bool = False
 
     def as_dict(self) -> dict:
         return {
@@ -98,6 +104,10 @@ class LevelOutcome:
             "failure": self.failure,
             "probes": self.probes,
             "elapsed_s": self.elapsed_s,
+            "goal_reached": self.goal_reached,
+            "level_value": self.level_value,
+            "life_lost": self.life_lost,
+            "planning_failed": self.planning_failed,
         }
 
 
@@ -126,12 +136,25 @@ class LevelRunner:
     def run(self) -> list[LevelOutcome]:
         out: list[LevelOutcome] = []
         for spec in self.levels:
+            if spec.goal_x is None:
+                out.append(LevelOutcome(
+                    id=spec.id, cleared=False, one_life=False,
+                    max_world_x=0.0, lives_start=-1, lives_final=-1,
+                    failure="goal_x not configured", probes=0, elapsed_s=0.0,
+                    planning_failed=True,
+                ))
+                break
             boot = spec.boot or self.profile.boot
             p = replace(
                 self.profile,
                 level=spec.level or self.profile.level,
                 goal=spec.goal or self.profile.goal,
-                goal_x=spec.goal_x or self.profile.goal_x,
+                goal_x=spec.goal_x,
+                level_addr=spec.level_addr if spec.level_addr >= 0 else self.profile.level_addr,
+                level_value=(spec.expected_level if spec.expected_level >= 0
+                             else self.profile.level_value),
+                target_level=(spec.target_level if spec.target_level >= 0
+                              else self.profile.target_level),
                 boot=list(boot),
                 advance_bits=spec.advance_bits or self.profile.advance_bits,
             )
@@ -154,6 +177,10 @@ class LevelRunner:
                 failure=str(r.get("failure", "")),
                 probes=int(r.get("probes", 0)),
                 elapsed_s=float(r.get("elapsed_s", 0.0)),
+                goal_reached=bool(r.get("goal_reached", False)),
+                level_value=int(r.get("transition_level", -1)),
+                life_lost=bool(r.get("life_lost", False)),
+                planning_failed=bool(r.get("planning_failed", False)),
             )
             out.append(res)
             if self.one_life and (not res.one_life or not res.cleared):

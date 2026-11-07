@@ -30,7 +30,7 @@ class SlowLoop:
         self.store = store or PolicyStore()
         self.on_update = on_update
         self.min_interval = max(0.0, float(min_interval))
-        self._q: queue.Queue[tuple[int, str, tuple[str, ...]]] = queue.Queue(maxsize=1)
+        self._q: queue.Queue[tuple[int, str, tuple[str, ...], int]] = queue.Queue(maxsize=1)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.predictions = 0
@@ -44,7 +44,7 @@ class SlowLoop:
 
     def submit(self, state: str, frame_id: int = 0,
                extras: tuple[str, ...] = ()) -> None:
-        item = (int(frame_id), str(state), tuple(extras))
+        item = (int(frame_id), str(state), tuple(extras), self.store.revision)
         try:
             self._q.put_nowait(item)
         except queue.Full:
@@ -61,7 +61,7 @@ class SlowLoop:
         last = 0.0
         while not self._stop.is_set():
             try:
-                frame_id, state, extras = self._q.get(timeout=0.2)
+                frame_id, state, extras, rev = self._q.get(timeout=0.2)
             except queue.Empty:
                 continue
             wait = self.min_interval - (time.perf_counter() - last)
@@ -73,19 +73,21 @@ class SlowLoop:
                 answer = self.client.predict(state, extras)
             except Exception as exc:  # noqa: BLE001 - 慢环故障不能拖垮快环
                 self.errors += 1
-                prev = self.store.get()
-                self.store.set(Policy(
-                    target=prev.target, risk=prev.risk, source="rules",
-                    needs_review=True, updated_at=time.time(),
-                ))
-                if self.on_update:
-                    self.on_update(self.store.get(), exc, state)
+                cleared = Policy(
+                    source="rules", needs_review=True, updated_at=time.time(),
+                    observed_frame=frame_id, expires_frame=frame_id,
+                )
+                if self.store.set_if_revision(cleared, rev) and self.on_update:
+                    self.on_update(cleared, exc, state)
                 last = time.perf_counter()
                 continue
 
             policy = arbitrate(answer, self.store.get())
-            policy = replace(policy, updated_at=time.time())
-            self.store.set(policy)
+            policy = replace(policy, updated_at=time.time(),
+                             observed_frame=frame_id, expires_frame=frame_id + 30)
+            if not self.store.set_if_revision(policy, rev):
+                # 期间发生了掉命/重开/切关，丢弃旧答案。
+                continue
             self.predictions += 1
             last = time.perf_counter()
             if self.on_update:
@@ -126,11 +128,13 @@ class ActionLoop:
     """Laya 单问动作，约 3 Hz；快环每帧读取并立即执行。"""
 
     def __init__(self, client, store: PolicyStore | None = None,
-                 on_update: UpdateHook | None = None) -> None:
+                 on_update: UpdateHook | None = None,
+                 ttl_frames: int = 30) -> None:
         self.client = client
         self.store = store or PolicyStore()
         self.on_update = on_update
-        self._q: queue.Queue[tuple[int, str]] = queue.Queue(maxsize=1)
+        self.ttl_frames = max(1, int(ttl_frames))
+        self._q: queue.Queue[tuple[int, str, int]] = queue.Queue(maxsize=1)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.predictions = 0
@@ -143,7 +147,7 @@ class ActionLoop:
         self._thread.start()
 
     def submit(self, state: str, frame_id: int = 0) -> None:
-        item = (int(frame_id), str(state))
+        item = (int(frame_id), str(state), self.store.revision)
         try:
             self._q.put_nowait(item)
         except queue.Full:
@@ -159,15 +163,20 @@ class ActionLoop:
     def _run(self) -> None:
         while not self._stop.is_set():
             try:
-                _frame_id, state = self._q.get(timeout=0.2)
+                frame_id, state, rev = self._q.get(timeout=0.2)
             except queue.Empty:
                 continue
             try:
                 answer = self.client.predict_action(state)
             except Exception as exc:  # noqa: BLE001
                 self.errors += 1
-                if self.on_update:
-                    self.on_update(self.store.get(), exc, state)
+                cleared = Policy(
+                    source="rules", needs_review=True,
+                    observed_frame=frame_id, expires_frame=frame_id,
+                    updated_at=time.time(),
+                )
+                if self.store.set_if_revision(cleared, rev) and self.on_update:
+                    self.on_update(cleared, exc, state)
                 continue
             prev = self.store.get()
             action = answer.action
@@ -182,9 +191,12 @@ class ActionLoop:
                 action_conf=answer.action_conf,
                 source="laya" if ok else "rules",
                 needs_review=not ok,
+                observed_frame=frame_id,
+                expires_frame=frame_id + self.ttl_frames,
                 updated_at=time.time(),
             )
-            self.store.set(policy)
+            if not self.store.set_if_revision(policy, rev):
+                continue
             self.predictions += 1
             if self.on_update:
                 self.on_update(policy, answer, state)

@@ -31,4 +31,5 @@ def test_level_config_sequence():
     assert ids[:2] == ["1-1", "1-2"]
     assert levels[0].goal_x == 2900
     assert levels[0].expected_level == 0
+    assert levels[1].goal_x is None
     assert levels[1].expected_level == 1

@@ -51,24 +51,8 @@ def yolo_line(cls: int, box: Box, w: int = W, h: int = H) -> str:
 
 
 def detect_pipes(screen: np.ndarray) -> list[Box]:
-    """绿色竖条 = 水管。排除宽绿丘/灌木。"""
-    import cv2
-
-    rgb = np.asarray(screen)[:, :, :3].astype(np.int16)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    mask = ((g > 70) & (g > r + 18) & (g > b + 18) & (r < 145)).astype(np.uint8)
-    n, _labels, stats, _cent = cv2.connectedComponentsWithStats(mask, 8)
-    out: list[Box] = []
-    for i in range(1, n):
-        x, y, w, h, area = (int(v) for v in stats[i])
-        if not (8 <= w <= 40 and 16 <= h <= 120 and area >= 120):
-            continue
-        if h < w * 0.7 or y + h < 190:
-            continue
-        box = clip_box(Box(float(x), float(y), float(w), float(h)))
-        if box is not None:
-            out.append(box)
-    return out
+    """绿色竖条 = 水管。与实时 OAM 感知共用同一实现。"""
+    return OamPerception._detect_pipes(screen)
 
 
 def detect_floor(screen: np.ndarray, ground_y: int = GROUND_Y) -> tuple[list[Box], list[Box]]:

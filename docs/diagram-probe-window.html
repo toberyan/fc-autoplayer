@@ -1,0 +1,89 @@
+<div class="wrap">
+  <div class="h1">一次 probe 的时间轴：它能看见什么，看不见什么</div>
+  <div class="sub">实测数字来自本机 SMB 1-1（掉坑 → <code>$075A</code> 递减 = 135 帧 / 2.25 s）</div>
+
+  <div class="panel">
+    <div class="legend">
+      <span><i class="sw g"></i>lost_life 能看见（K ≤ 15）</span>
+      <span><i class="sw r"></i>判为「安全」的死亡（15–80，实际执行段）</span>
+      <span><i class="sw d"></i>判为「安全」的死亡（80–150，只评估不执行）</span>
+    </div>
+
+    <div class="trackwrap">
+      <div class="track">
+        <div class="seg g" style="width:10%"><span>0–15</span></div>
+        <div class="seg r" style="width:43.3%"><span>15–80</span></div>
+        <div class="seg r b-out" style="width:46.7%"><span>80–150</span></div>
+      </div>
+      <div class="tick" style="left:10%"><b>15</b><em>可见 / 不可见 分界</em></div>
+      <div class="tick" style="left:53.3%"><b>80</b><em>commit 结束，重新 probe</em></div>
+      <div class="tick at-end" style="left:100%"><b>150</b><em>horizon</em></div>
+    </div>
+
+    <div class="note">
+      候选在 <b>K 帧</b> 死亡 → <code>lost_life</code> 只在 <b>K + 135</b> 帧才置位。
+      horizon = 150，所以只有 <b>K ≤ 15</b> 的死亡会被判成不安全；<b>K &gt; 15 的一律记为 lost_life=False</b>。
+      同一个 probe 里，排序用的是 150 帧内的 <code>max_world_x</code>，而真正执行的是前 80 帧。
+    </div>
+  </div>
+
+  <div class="h2">于是求解器在每一步都在做这件事</div>
+  <div class="flow">
+    <div class="node">观察</div><div class="arw">→</div>
+    <div class="node">probe 48 个固定模板<br><small>horizon 150</small></div><div class="arw">→</div>
+    <div class="node">按 <code>max_world_x</code> 取最大<br><small>只滤 lost_life / 越界</small></div><div class="arw">→</div>
+    <div class="node">执行前 80 帧<br><small>中途不重规划</small></div><div class="arw">→</div>
+    <div class="gate">best ≤ 历史最大 x<br><b>→ 判「no progress」退出</b></div>
+  </div>
+  <div class="note">
+    死亡轨迹在 horizon 内 x 往往<b>更大</b>（不计制动、不减速），所以「死得最远」经常就是最优解；
+    而任何需要<b>先退后助跑</b>的解法都被最后那道闸门禁止。实测：probe 9 → 1558，probe 10 → best=1558 = 当前 max → 直接退出。
+  </div>
+
+  <div class="h2">失败那一帧，感知输出的是这样</div>
+  <table>
+    <tr><th>字段</th><th>值</th><th>事实</th></tr>
+    <tr><td>pit_ahead_t / pit_distance_t</td><td class="bad">0 / 0</td><td>玩家正在掉出画面</td></tr>
+    <tr><td>wall_ahead_t</td><td class="bad">0</td><td>—</td></tr>
+    <tr><td>on_ground</td><td class="bad">False</td><td>唯一的异常信号，规则层不使用</td></tr>
+    <tr><td>pipe 实体</td><td class="bad">框 (217,174,39,34)</td><td>人工核对：是背景山丘，不是水管</td></tr>
+  </table>
+  <div class="note">
+    系统没有「我正在死」这个状态。死亡只能通过 <code>life_lost</code> 暴露，而它滞后 135 帧。
+  </div>
+</div>
+
+<style>
+  .wrap { max-width: 820px; color: var(--foreground); font-size: 13.5px; line-height: 1.6; }
+  .h1 { font-size: 15px; font-weight: 650; margin-bottom: 2px; }
+  .h2 { font-size: 13.5px; font-weight: 650; margin: 18px 0 8px; }
+  .sub { color: var(--muted-foreground); font-size: 12px; margin-bottom: 14px; }
+  .panel { border: 1px solid var(--border); border-radius: 8px; padding: 14px 14px 10px; background: var(--card); }
+  .legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--muted-foreground); margin-bottom: 10px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; }
+  .sw.g { background: #3f9d5a; } .sw.r { background: #b8453f; } .sw.d { background: #8c3b36; }
+  .trackwrap { position: relative; padding-bottom: 40px; margin-bottom: 8px; }
+  .track { display: flex; height: 42px; border-radius: 4px; overflow: hidden; }
+  .seg { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-variant-numeric: tabular-nums; }
+  .seg.g { background: #3f9d5a; }
+  .seg.r { background: #b8453f; }
+  .seg.b-out { border-left: 2px dashed rgba(255,255,255,.55); background: #8c3b36; }
+  .tick { position: absolute; top: 46px; transform: translateX(-50%); text-align: center; font-size: 10.5px; color: var(--muted-foreground); white-space: nowrap; }
+  .tick::before { content: ""; position: absolute; left: 50%; top: -46px; width: 1px; height: 46px; background: rgba(255,255,255,.45); }
+  .tick b { display: block; color: var(--foreground); font-size: 11px; }
+  .tick em { font-style: normal; }
+  .tick.at-end { transform: translateX(-100%); text-align: right; }
+  .tick.at-end::before { left: auto; right: 0; }
+  .note { font-size: 12px; color: var(--muted-foreground); line-height: 1.65; }
+  .note b { color: var(--foreground); font-weight: 600; }
+  code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; padding: 1px 4px; border-radius: 3px; background: rgba(127,127,127,.14); }
+  .flow { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .node { border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 11.5px; background: var(--card); text-align: center; line-height: 1.4; }
+  .node small { display: block; color: var(--muted-foreground); font-size: 10.5px; }
+  .arw { align-self: center; color: var(--muted-foreground); font-size: 12px; }
+  .gate { border: 1px solid #b8453f; border-radius: 6px; padding: 7px 9px; font-size: 11.5px; color: #b8453f; text-align: center; line-height: 1.4; }
+  table { border-collapse: collapse; font-size: 11.5px; margin-bottom: 8px; }
+  th, td { border: 1px solid var(--border); padding: 4px 9px; text-align: left; }
+  th { color: var(--muted-foreground); font-weight: 600; }
+  td.bad { color: #b8453f; font-variant-numeric: tabular-nums; }
+</style>

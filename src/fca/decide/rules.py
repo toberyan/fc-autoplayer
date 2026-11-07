@@ -60,11 +60,19 @@ class RuleController:
     def _cmd(self, bits: int, ttl: int, reason: str) -> RuleDecision:
         return RuleDecision(ActionCommand(bits=bits, ttl=ttl, macro=reason), reason)
 
+    def _policy_for(self, pf: PerceptionFrame) -> Policy:
+        """整份策略要么有效，要么回规则默认，不能只清 action。"""
+        p = self.policy
+        if p.expires_frame and pf.frame_id > p.expires_frame:
+            return Policy()
+        return p
+
     def step(self, pf: PerceptionFrame) -> RuleDecision:
         frame = int(pf.frame_id)
         p = pf.player
         if p is None or p.box is None:
             return self._cmd(0, 4, "no_player")
+        policy = self._policy_for(pf)
 
         # SMB 的屏幕 x 会被镜头锁在 ~112；必须加 scroll_x 才是真实进度。
         x = p.box.x + pf.scroll_x
@@ -90,7 +98,7 @@ class RuleController:
 
         # P100：坑/墙。预留 2 tile 助跑；Laya 的 jump_plan 可覆盖。
         def obstacle_action(distance: int, jump_reason: str) -> RuleDecision:
-            plan = self.policy.jump_plan
+            plan = policy.jump_plan
             d = distance if distance > 0 else 1
             if plan == "back_up":
                 return self._cmd(LEFT, 6, "back_up")
@@ -106,7 +114,7 @@ class RuleController:
         if pf.pit_ahead_t > 0 and p.on_ground:
             return obstacle_action(pf.pit_distance_t, "pit_jump")
 
-        risk_px = RISK_PX.get(self.policy.risk, 48)
+        risk_px = RISK_PX.get(policy.risk, 48)
 
         # P97：近距离踩敌。比“跳过去”更短促，落点更容易踩中。
         for e in pf.entities:
@@ -198,14 +206,19 @@ class RuleController:
                 self._cooldown_until = self._jump_until + self.jump_cooldown
                 return self._cmd(self.jump_bits, 6, "enemy_jump")
 
-        # P90：前方有墙/水管。同样预留距离，不要贴墙才跳。
+        # P90：前方有墙/水管。贴墙且速度低时先退一步，避免原地撞墙跳。
         if self.use_wall_jump and pf.wall_ahead_t > 0 and p.on_ground and frame >= self._cooldown_until:
+            if (pf.wall_distance_t <= 1 and abs(p.vx) < 1.0
+                    and self._stuck >= 6):
+                self._back_until = frame + self.back_frames
+                return self._cmd(LEFT, 6, "wall_backup")
             return obstacle_action(pf.wall_distance_t, "wall_jump")
 
         # P88：Laya 单问动作，快环立即执行；低置信时 action 为空，走规则。
-        if self.policy.action and (self.policy.action_conf >= 0.10
-                                   and self.policy.action_p >= 0.30):
-            a = self.policy.action
+        if (policy.action
+                and policy.action_conf >= 0.10
+                and policy.action_p >= 0.30):
+            a = policy.action
             if a == "back":
                 return self._cmd(LEFT, 6, "laya_back")
             if a == "wait":
@@ -241,11 +254,11 @@ class RuleController:
             return self._cmd(LEFT, 6, "stuck_backup")
 
         # P50：按策略方向推进
-        if self.policy.target in ("advance_right", "explore_vertical"):
+        if policy.target in ("advance_right", "explore_vertical"):
             return self._cmd(self.advance_bits, 6, "advance_right")
-        if self.policy.target == "advance_left":
+        if policy.target == "advance_left":
             return self._cmd(LEFT, 6, "advance_left")
-        if self.policy.target == "retreat":
+        if policy.target == "retreat":
             return self._cmd(LEFT, 6, "retreat")
 
         # P10：没有方向就站着

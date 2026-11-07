@@ -117,6 +117,7 @@ class PolicyStore:
     def __init__(self, initial: Policy | None = None) -> None:
         self._lock = threading.RLock()
         self._policy = initial or Policy()
+        self._revision = 0
 
     def get(self) -> Policy:
         with self._lock:
@@ -125,6 +126,25 @@ class PolicyStore:
     def set(self, policy: Policy) -> None:
         with self._lock:
             self._policy = replace(policy)
+            self._revision += 1
+
+    def set_if_revision(self, policy: Policy, expected: int) -> bool:
+        """只有自提交状态以来没有发生 clear/reset 时才写入。"""
+        with self._lock:
+            if self._revision != int(expected):
+                return False
+            self._policy = replace(policy)
+            self._revision += 1
+            return True
+
+    @property
+    def revision(self) -> int:
+        with self._lock:
+            return self._revision
+
+    def clear(self, *, needs_review: bool = True) -> None:
+        """撤销旧策略，回到明确的规则默认值。"""
+        self.set(Policy(source="rules", needs_review=needs_review))
 
     @property
     def target(self) -> str:

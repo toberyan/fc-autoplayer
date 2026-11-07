@@ -198,6 +198,30 @@ class GroundEstimator:
         colors, counts = np.unique(patch, axis=0, return_counts=True)
         return colors[int(counts.argmax())].astype(np.int16)
 
+    def support_at(self, screen: np.ndarray, player_box: Box | None,
+                   tolerance: int = 4) -> bool:
+        """脚底正下方是否有支撑。用于区分“站在平台上”和“悬空/上升”。"""
+        if player_box is None:
+            return False
+        img = np.asarray(screen)
+        if img.ndim != 3 or img.shape[2] < 3:
+            return False
+        h, w = img.shape[:2]
+        y2 = int(round(player_box.y2))
+        if y2 < 0 or y2 >= h:
+            return False
+        x1 = max(0, min(w, int(player_box.x)))
+        x2 = max(x1 + 1, min(w, int(player_box.x2)))
+        y1 = y2
+        y2b = min(h, y2 + max(1, int(tolerance)))
+        patch = img[y1:y2b, x1:x2, :3].astype(np.int16)
+        if patch.size == 0:
+            return False
+        sky = self._sky(img)
+        dist = np.abs(patch - sky[None, None, :]).sum(axis=2)
+        solid = (dist > self.sky_tol) & (patch.max(axis=2) >= 32)
+        return bool(solid.mean() > 0.5)
+
     def estimate(self, screen: np.ndarray, player_box: Box | None) -> GroundEstimate:
         img = np.asarray(screen)
         if img.ndim != 3 or img.shape[2] < 3:
@@ -226,7 +250,7 @@ class GroundEstimator:
         on_ground = True
         if player_box is not None:
             player_col = int(np.clip(player_box.cx // self.tile, 0, ncols - 1))
-            on_ground = bool(player_box.y2 >= gy - 2 or col_solid[player_col])
+            on_ground = self.support_at(screen, player_box)
 
         ahead = 0
         for c in range(player_col + 1, min(ncols, player_col + 9)):
@@ -319,6 +343,7 @@ class OamPerception:
         self.scroll_addr = scroll_addr
         self._prev_player: Box | None = None
         self._prev_world_x: float | None = None
+        self._prev_frame_id = -1
         self._prev_entities: list[Entity] = []
         self._facing = 1
         self._next_id = 1
@@ -344,7 +369,24 @@ class OamPerception:
                 # 蘑菇：红帽 + 米色底；Goomba 整体红棕，底部也红。
                 if red(patch[: h // 2]) > 0.18 and red(patch[h // 2:]) < 0.12:
                     return "item"
-        return "enemy"
+        return "enemy_walker"
+
+    @staticmethod
+    def _detect_pipes(screen: np.ndarray) -> list[Box]:
+        """绿色竖条水管。YOLO pipe 样本不足时的实时兜底。"""
+        rgb = np.asarray(screen)[:, :, :3].astype(np.int16)
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        mask = ((g > 70) & (g > r + 18) & (g > b + 18) & (r < 145)).astype(np.uint8)
+        n, _labels, stats, _cent = cv2.connectedComponentsWithStats(mask, 8)
+        out: list[Box] = []
+        for i in range(1, n):
+            x, y, w, h, area = (int(v) for v in stats[i])
+            if not (8 <= w <= 40 and 16 <= h <= 120 and area >= 120):
+                continue
+            if h < w * 0.7 or y + h < 190:
+                continue
+            out.append(Box(float(x), float(y), float(w), float(h)))
+        return out
 
     @staticmethod
     def _detect_blocks(screen: np.ndarray) -> list[Box]:
@@ -371,6 +413,7 @@ class OamPerception:
     def reset(self) -> None:
         self._prev_player = None
         self._prev_world_x = None
+        self._prev_frame_id = -1
         self._prev_entities.clear()
         self._facing = 1
         self._next_id = 1
@@ -412,27 +455,38 @@ class OamPerception:
             if arr.size > max(sx, sp) >= 0:
                 scroll_x = int(arr[sx]) + 256 * int(arr[sp])
 
+        dt = (int(frame_id) - self._prev_frame_id
+              if self._prev_frame_id >= 0 else 1)
+        dt = max(1, dt)
         world_x = player_box.x + scroll_x if player_box is not None else None
         vx = 0.0
         if world_x is not None and self._prev_world_x is not None:
-            vx = 0.5 * (world_x - self._prev_world_x)
+            vx = (world_x - self._prev_world_x) / dt
             if abs(vx) > 0.15:
                 self._facing = 1 if vx > 0 else -1
         self._prev_world_x = world_x
-        self._prev_player = player_box
 
         ground = GroundEstimate()
         if screen is not None:
             ground = self.ground.estimate(screen, player_box)
-        elif player_box is not None:
-            ground.on_ground = player_box.y2 >= self.ground.ground_y - 2
+        vy = 0.0
+        if prev_player is not None and player_box is not None:
+            vy = (player_box.y2 - prev_player.y2) / dt
+        if screen is not None:
+            support = self.ground.support_at(screen, player_box)
+        else:
+            support = bool(player_box is not None and
+                           player_box.y2 >= self.ground.ground_y - 2)
+        on_ground = bool(support and vy >= -0.5)
 
         player = None
         if player_box is not None:
             player = PlayerState(
-                box=player_box, vx=vx, vy=0.0,
-                on_ground=ground.on_ground, facing=self._facing,
+                box=player_box, vx=vx, vy=vy,
+                on_ground=on_ground, facing=self._facing,
             )
+        self._prev_player = player_box
+        self._prev_frame_id = int(frame_id)
 
         entities: list[Entity] = []
         used: set[int] = set()
@@ -474,6 +528,10 @@ class OamPerception:
                 if player_box is not None and box.iou(player_box) > 0.1:
                     continue
                 entities.append(Entity(kind="block", box=box, conf=1.0))
+            for box in self._detect_pipes(screen):
+                if player_box is not None and box.iou(player_box) > 0.1:
+                    continue
+                entities.append(Entity(kind="pipe", box=box, conf=1.0))
         self._prev_entities = entities
 
         return PerceptionFrame(
