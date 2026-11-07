@@ -16,6 +16,8 @@ Y_ADDR = 0x03B8
 SCROLL_X_ADDR = 0x071C
 SCROLL_PAGE_ADDR = 0x071A
 LIVES_ADDR = 0x075A
+LEVEL0_ADDR = 0x075F         # SMB 关卡号高字节（世界/关卡）
+LEVEL1_ADDR = 0x0760         # SMB 关卡号低字节（关内序号）
 
 
 class FakeEnv:
@@ -48,6 +50,10 @@ class FakeEnv:
             return (scroll >> 8) & 0xFF
         if addr == LIVES_ADDR:
             return int(f.get("lives", self.lives_state))
+        if addr == LEVEL0_ADDR:
+            return int(f.get("level0", 0))
+        if addr == LEVEL1_ADDR:
+            return int(f.get("level1", 0))
         return 0
 
     # ---------- nes-py 接口子集 ----------
