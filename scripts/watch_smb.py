@@ -231,6 +231,7 @@ def _session(p, args, win, snapshot_state: dict, client: LayaClient | None,
             if lives >= 0 and prev_lives >= 0 and lives < prev_lives:
                 print(f"LIFE_LOST {prev_lives}->{lives} at world_x={wx:.0f}", flush=True)
                 prev_lives = lives
+                store.clear()
             elif lives >= 0 and prev_lives >= 0 and lives > prev_lives:
                 prev_lives = lives
             if lives == 0:
