@@ -257,3 +257,50 @@ def test_replay_is_byte_deterministic():
     replay_route(BitsEnv(_script(clear_at=6)), route, BOOT, hash_out=h2, do_reset=False, target_level=1)
     assert h1 == h2
     assert len(h1) == route["total_frames"] == 8
+
+
+# ---------- CLI 退出码口径（缺陷 D1/D2） ----------
+
+def test_main_hash_out_unwritable_is_exit_2_before_run(tmp_path, monkeypatch, capsys):
+    """--hash-out 指向目录（写不进去）时必须在开跑前 exit 2，而不是把通关改写成失败。"""
+    from types import SimpleNamespace
+
+    from fca import config as cfgmod
+    from fca import replay as replay_mod
+    from fca.route import save_route
+
+    rom = tmp_path / "rom.nes"
+    rom.write_bytes(b"\x00" * 16)
+    monkeypatch.setattr(
+        cfgmod, "load_profile",
+        lambda *a, **k: SimpleNamespace(rom=str(rom), boot=BOOT),
+    )
+    rp = tmp_path / "route.json"
+    save_route(rp, _route())
+    before = replay_mod.main(["--route", str(rp), "--hash-out", str(tmp_path)])
+    err = capsys.readouterr().err
+    assert before == 2
+    assert "hash-out" in err
+
+
+def test_main_hash_out_writable_creates_parent(tmp_path, monkeypatch):
+    """可写路径的父目录会自动建（这条只验参数处理，环境缺失时仍应是 2 而不是崩）。"""
+    from types import SimpleNamespace
+
+    from fca import config as cfgmod
+    from fca import replay as replay_mod
+    from fca.route import save_route
+
+    rom = tmp_path / "rom.nes"
+    rom.write_bytes(b"\x00" * 16)
+    monkeypatch.setattr(
+        cfgmod, "load_profile",
+        lambda *a, **k: SimpleNamespace(rom=str(rom), boot=BOOT),
+    )
+    rp = tmp_path / "route.json"
+    save_route(rp, _route())
+    out = tmp_path / "deep" / "h.txt"
+    rc = replay_mod.main(["--route", str(rp), "--hash-out", str(out)])
+    # .venv 里没有 nes-py：应当在建好父目录之后以 2 退出，且不是 traceback
+    assert rc == 2
+    assert out.parent.is_dir()

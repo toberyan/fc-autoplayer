@@ -10,7 +10,11 @@
 * 退出码：0 清关且未掉命；1 回放完成但没清关/掉命；2 route 缺失或格式错 / ROM 不在 /
   ``boot_frames`` 与 ``configs/games.toml`` 不符；
 * ``--hash-out``：逐帧画面 sha256 一行一个，用于确定性校验（同一 route 两次必须
-  逐字节相同）。
+  逐字节相同）；路径不可写时**在回放开跑前**以退出码 2 报出，不会把已经通关的
+  结果改写成失败。
+* 清关口径 = ``(($075F) << 4) | ($0760 & 0x0F) == target_level``。**两个字节都要看**：
+  SMB 1-1 实测 ``$075F`` 全程为 0，真正跳变的是 ``$0760``（末帧 0→1），只盯 ``$075F``
+  会把通关误判成没通。
 
 回放逻辑不直接依赖 ``nes-py``：``replay_route()`` 只用 env 的 5 个方法
 （``reset/step/dump_state/load_state/ram_values``），所以 ``tests/`` 里可以用
@@ -212,16 +216,33 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    # --hash-out 在开跑前就打开：路径不可写属于调用参数错误，必须在花 30 秒回放之前
+    # 以 exit 2 报出来，否则清关成功会被一个侧信道 IO 错误改写成失败（缺陷 D1）。
+    hash_fp = None
+    if args.hash_out:
+        try:
+            Path(args.hash_out).parent.mkdir(parents=True, exist_ok=True)
+            hash_fp = open(args.hash_out, "w", encoding="utf-8")
+        except OSError as exc:
+            print(f"replay: --hash-out 不可写：{args.hash_out}：{exc}", file=sys.stderr)
+            return 2
+
     try:
         from nes_py.nes_env import NESEnv
     except ImportError as exc:            # .venv（3.12）里没有 nes-py
+        if hash_fp is not None:
+            hash_fp.close()
         print(f"replay: 需要 nes-py（用 .venv314/bin/python）：{exc}", file=sys.stderr)
         return 2
 
     hashes: list[str] = []
     env = None
     try:
-        env = NESEnv(rom, render_mode="rgb_array")
+        try:
+            env = NESEnv(rom, render_mode="rgb_array")
+        except Exception as exc:          # noqa: BLE001 - ROM 解析失败属调用方输入问题
+            print(f"replay: ROM 无法解析：{rom}：{exc}", file=sys.stderr)
+            return 2
         report = replay_route(
             env, route, boot, hash_out=hashes,
             progress=lambda n, x: print(f"frame={n} x={x}", file=sys.stderr, flush=True),
@@ -236,12 +257,12 @@ def main(argv: list[str] | None = None) -> int:
             except Exception:       # noqa: BLE001 - 关闭失败不该盖住结论
                 pass
 
-    if args.hash_out:
-        out = Path(args.hash_out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        with open(out, "w", encoding="utf-8") as f:
+    if hash_fp is not None:
+        try:
             for h in hashes:
-                f.write(h + "\n")
+                hash_fp.write(h + "\n")
+        finally:
+            hash_fp.close()
 
     if report.frames != int(route["total_frames"]):
         print(

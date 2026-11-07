@@ -171,6 +171,32 @@ def main(argv=None) -> int:
         "lives_final": int(result.lives_final),
         "created_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
     }
+
+    # 缺陷 D3：搜索侧的记账值（帧数、路径最远点）与回放实测可能差 1~2 px，
+    # 因为两者取值的时刻不同。route 里写的数字必须是**回放能复现的**，
+    # 所以在落盘前自己回放一遍，用它覆盖记账值；顺带把「写出的 route 一定能通关」
+    # 变成 solve 的内建保证，而不是靠事后手工验收。
+    try:
+        from fca.replay import replay_route
+
+        env = NESEnv(rom, render_mode="rgb_array")
+        try:
+            rep = replay_route(env, route, boot)
+        finally:
+            try:
+                env.close()
+            except Exception:      # noqa: BLE001 - 关不掉不影响结论
+                pass
+    except (RouteError, RuntimeError, OSError) as exc:
+        _log(f"solve: 落盘前自回放失败：{exc}")
+        return 2
+    if not rep.level_clear or rep.life_lost:
+        _log(f"solve: 落盘前自回放没通关 clear={rep.level_clear} lost={rep.life_lost}")
+        return 2
+    _log(f"solve: 自回放 clear={rep.level_clear} frames={rep.frames} "
+         f"max_x={rep.max_x}（搜索记账 end_x={result.end_x}）")
+    route["total_frames"] = int(rep.frames)
+    route["end_x"] = int(rep.max_x)
     try:
         save_route(args.out, route)
         load_route(args.out)                     # 写完立刻自校验，不留半成品
