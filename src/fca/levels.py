@@ -163,6 +163,7 @@ class LevelRunner:
                 max_frames=self.max_frames,
                 horizon=self.horizon,
                 block_frames=self.block_frames,
+                stop_world_x=0,          # 跨关卡流程以自己的 goal_x 为停止点
                 quiet=self.quiet,
             )
             r = solver.run()

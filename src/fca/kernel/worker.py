@@ -256,6 +256,9 @@ def main(argv: list[str] | None = None) -> int:
         last_cmd = ""
         plan_segments: deque[tuple[int, int]] = deque()
         plan_frames = 0
+        plan_pause_at_end = False       # plan 跑完后是否原子暂停（C1）
+        plan_pid = 0
+        plan_seg_total = 0
 
         while True:
             if args.max_frames and frame_id >= args.max_frames:
@@ -283,12 +286,14 @@ def main(argv: list[str] | None = None) -> int:
                             bits = ttl = 0
                             plan_segments.clear()
                             plan_frames = 0
+                            plan_pause_at_end = False
                             paused = False
                             continue
                         if msg.get("cmd") == "plan":
                             pid = int(msg.get("id", 0))
                             expect = msg.get("expect_frame_id")
                             if expect is not None and int(expect) != frame_id:
+                                plan_pause_at_end = False       # 不许残留
                                 if conn is not None:
                                     conn.send(encode_stats(
                                         event="plan_ack", id=pid, frame_id=frame_id,
@@ -301,18 +306,34 @@ def main(argv: list[str] | None = None) -> int:
                                 if int(seg[1]) > 0
                             ]
                             plan_segments = deque(segments)
+                            plan_pid = pid
+                            plan_seg_total = len(segments)
+                            plan_pause_at_end = bool(msg.get("pause_at_end", False))
                             if plan_segments:
                                 bits, plan_frames = plan_segments.popleft()
                                 ttl = 0
                             else:
                                 bits, plan_frames = 0, 0
                             last_cmd = "plan"
-                            paused = False
                             if conn is not None:
                                 conn.send(encode_stats(
                                     event="plan_ack", id=pid, frame_id=frame_id,
                                     frames=sum(n for _, n in segments),
                                 ))
+                            if not segments and plan_pause_at_end:
+                                # 队列为空时主循环走不到“计划跑完”分支，必须当场收尾。
+                                # 顺序：先发 plan_done（该帧已发布），再置 paused。
+                                try:
+                                    if conn is not None:
+                                        conn.send(encode_stats(
+                                            event="plan_done", id=pid,
+                                            frame_id=frame_id, segments=0,
+                                        ))
+                                except OSError:
+                                    pass
+                                paused = True
+                                continue
+                            paused = False
                             continue
                         if msg.get("cmd") == "probe":
                             pid = int(msg.get("id", 0))
@@ -337,6 +358,53 @@ def main(argv: list[str] | None = None) -> int:
                                 if conn is not None:
                                     conn.send(encode_stats(event="probe", id=pid,
                                                            frame_id=frame_id, error=repr(exc)))
+                            continue
+                        if msg.get("cmd") == "search":
+                            pid = int(msg.get("id", 0))
+                            # 搜索期间不推进游戏：先停，再清残留计划队列（防止搜完
+                            # 被旧 plan 带跑），然后在内核进程内做 beam search。
+                            paused = True
+                            plan_segments.clear()
+                            plan_frames = 0
+                            bits = 0
+                            plan_pause_at_end = False
+                            try:
+                                from fca.search import WindowSearch  # 函数内 import，破循环依赖
+
+                                params: dict = {}
+                                for key in ("horizon", "commit", "beam", "step"):
+                                    if msg.get(key) is not None:
+                                        params[key] = int(msg[key])
+                                if msg.get("actions") is not None:
+                                    params["actions"] = tuple(
+                                        int(a) for a in msg["actions"]
+                                    )
+                                for key in ("x_addr", "y_addr", "scroll_x_addr",
+                                            "scroll_page_addr", "lives_addr"):
+                                    if msg.get(key) is not None:
+                                        params[key] = int(msg[key])
+                                snap = env.dump_state()
+                                res = WindowSearch(env, **params).run(snap)
+                                reply = encode_stats(
+                                    event="search", id=pid, frame_id=frame_id,
+                                    result={
+                                        "segments": [list(s) for s in res.segments],
+                                        "x_commit": int(res.x_commit),
+                                        "alive": bool(res.alive),
+                                        "dead_frame": int(res.dead_frame),
+                                        "expanded": int(res.expanded),
+                                        "elapsed_s": round(float(res.elapsed_s), 3),
+                                    },
+                                )
+                            except Exception as exc:  # noqa: BLE001
+                                reply = encode_stats(event="search", id=pid,
+                                                     frame_id=frame_id, error=repr(exc))
+                            try:
+                                if conn is not None:
+                                    conn.send(reply)
+                            except OSError:
+                                pass          # 宁可主控超时，也不许内核继续跑帧
+                            last_cmd = "search"
                             continue
                         if "bits" in msg:
                             bits = int(msg["bits"]) & 0xFF
@@ -373,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
                 bits = ttl = 0
                 plan_segments.clear()
                 plan_frames = 0
+                plan_pause_at_end = False
 
             if plan_frames > 0:
                 plan_frames -= 1
@@ -381,6 +450,19 @@ def main(argv: list[str] | None = None) -> int:
                         bits, plan_frames = plan_segments.popleft()
                     else:
                         bits = 0
+                        if plan_pause_at_end:
+                            # 必须在 paused 之前发：主控拿到 frame_id 时该帧已发布
+                            try:
+                                if conn is not None:
+                                    conn.send(encode_stats(
+                                        event="plan_done", id=plan_pid,
+                                        frame_id=frame_id,
+                                        segments=plan_seg_total,
+                                    ))
+                            except OSError:
+                                pass
+                            plan_pause_at_end = False
+                            paused = True
             elif ttl > 0:
                 ttl -= 1
                 if ttl == 0:

@@ -1,10 +1,11 @@
-"""一命求解器：用内核快照前瞻搜索跳跃时机。
+"""一命求解器：每轮用内核窗口搜索（beam search）算出一段动作，再原子执行。
 
-不是规则控制器：每个决策点用 `probe` 在快照上试一组候选动作，只接受
-“不掉命且 world x 最大”的计划，然后按计划执行。代价是 probe 时内核暂停，
-不适合 30 Hz 实时，但用于“自动一命通关”的离线/慢速运行。
+不是规则控制器：每个决策点让内核在快照上做窗口内确定性搜索，只接受
+“到 commit 帧为止不掉命且 world x 最大”的计划，然后按计划执行并在
+计划结束时原子暂停（`plan(pause_at_end=True)`）。代价是搜索时内核暂停
+（60 帧窗口约 4~5 s），不适合实时，但用于“自动一命通关”的离线/慢速运行。
 
-    python -m fca.solver --game supermario --max-frames 3000
+    python -m fca.solver --game supermario --max-frames 2000 --block-frames 60
 """
 from __future__ import annotations
 
@@ -15,12 +16,23 @@ from collections import deque
 
 from fca.act.buttons import Button, pack
 from fca.config import load_profile
-from fca.kernel.client import KernelClient, run_boot
+from fca.kernel.client import KernelClient, KernelError, run_boot
 from fca.perceive.oam import OamPerception
 
 STUCK_PLANS = 5                  # 连续未前进的计划次数上限
 ALIVE_CONFIRM_FRAMES = 200       # 存活确认帧数
 ALIVE_MISS_FRAMES = 12           # 玩家框连续消失帧数
+STOP_WORLD_X = 1100              # 默认停止点（0 或负 = 不启用）
+
+
+def PauseTimeout(frames: int) -> float:
+    """等 plan_done 的超时：60 帧 ≈ 1 s 实时，5 s 有 5 倍余量。"""
+    return max(5.0, float(frames) / 15.0)
+
+
+def search_failure(world_x: float, dead_frame: int) -> str:
+    """dead 路径的失败文案：必须同时包含 'all candidates dead' 与 'dead'。"""
+    return f"all candidates dead at wx={world_x:.0f} (dead_frame={dead_frame})"
 
 
 def _ram_world_x(ram, profile) -> float | None:
@@ -47,17 +59,18 @@ class OneLifeSolver:
         max_frames: int = 3000,
         horizon: int = 150,
         block_frames: int = 45,
+        stop_world_x: int = STOP_WORLD_X,
         quiet: bool = False,
     ) -> None:
         self.profile = profile
         self.max_frames = int(max_frames)
         self.horizon = int(horizon)
         self.block_frames = max(10, int(block_frames))
+        self.stop_world_x = int(stop_world_x)
         self.quiet = quiet
         self.adv = profile.advance_bits or pack(Button.RIGHT)
         self.jump = pack(Button.A) | self.adv
         self.left = pack(Button.LEFT)
-        self.plan_until = -1
         self.probes = 0
         self.max_world_x = 0.0
         self.final_world_x = 0.0
@@ -75,6 +88,9 @@ class OneLifeSolver:
         self.nonadv_streak = 0
         self.regress_plans = 0
         self.alive_confirmed = False
+        self.search_rounds = 0
+        self.search_expanded = 0
+        self.stopped_at_target = False
         self.commit_frames = self.block_frames
         if self.commit_frames > self.horizon:
             raise ValueError(
@@ -82,6 +98,7 @@ class OneLifeSolver:
             )
 
     def _candidates(self) -> list[list[list[int]]]:
+        """Deprecated: 48 个固定模板。run() 已改用内核窗口搜索，这里只为兼容保留。"""
         adv, jump, left = self.adv, self.jump, self.left
         back = left | pack(Button.B)
         out: list[list[list[int]]] = []
@@ -109,6 +126,7 @@ class OneLifeSolver:
         return out
 
     def _truncate(self, segments: list[list[int]]) -> list[list[int]]:
+        """Deprecated: 按 block_frames 截断模板。run() 已不再使用，仅为兼容保留。"""
         out: list[list[int]] = []
         remaining = self.block_frames
         for bits, frames in segments:
@@ -129,7 +147,7 @@ class OneLifeSolver:
         return not ((x == 0 and y == 0) or y > 244 or y < 0)
 
     def _choose(self, results: list[dict]) -> dict | None:
-        """按字典序选计划：活着 > 死；同活按执行终点 x_commit；再按 world_x。
+        """Deprecated: probe 结果的字典序选择。run() 已改用 search，签名与行为不变。
 
         没有任何 dead=False 的候选时返回 None（“全部候选都死”由 run() 的
         _judge_plan 负责翻译成失败文案）。
@@ -153,7 +171,7 @@ class OneLifeSolver:
 
     def _judge_plan(self, best: dict | None, current_world_x: float,
                     nonadv_streak: int) -> tuple[int, str]:
-        """返回 (新的 nonadv_streak, failure)。failure == "" 表示接受该计划并执行。
+        """Deprecated: 旧模板链的接受/停滞判定。run() 已不再调用，行为保持不变。
 
         best is None 或 best['dead'] 为真 ⇒ 全部候选都死（活的一定赢排序）。
         其余情况一律接受，即使 x_commit 小于历史最大值——先退后助跑需要这个口子；
@@ -208,8 +226,24 @@ class OneLifeSolver:
         return {"alive_confirmed": True, "failure": "", "lives_final": lives_final,
                 "frames": n, "miss_max": miss_max}
 
+    def _dump_failure(self, pkt, result: dict) -> None:
+        """失败现场留档：一行 search 摘要 + 一张截图（旧候选清单已无意义）。"""
+        if self.quiet:
+            return
+        frames = sum(int(f) for _, f in (result.get("segments") or []))
+        self._say(f"  search dead: alive={result.get('alive')} "
+                  f"dead_frame={result.get('dead_frame')} "
+                  f"x_commit={result.get('x_commit')} frames={frames}")
+        try:
+            import cv2
+            cv2.imwrite("/tmp/fc_solver_fail.png",
+                        cv2.cvtColor(pkt.screen, cv2.COLOR_RGB2BGR))
+            self._say("saved /tmp/fc_solver_fail.png")
+        except Exception as exc:  # noqa: BLE001 - 截图失败不影响结论
+            self._say(f"screenshot skipped: {exc}")
+
     def _result_stats(self, processed: int, elapsed_s: float) -> dict:
-        """最终 stats：既有 15 个键 + regress_plans + alive_confirmed。"""
+        """最终 stats：既有 17 个键一个不少，新增 search_rounds/search_expanded/stopped_at_target。"""
         return {
             "processed": processed,
             "probes": self.probes,
@@ -228,6 +262,9 @@ class OneLifeSolver:
             "elapsed_s": round(elapsed_s, 2),
             "regress_plans": self.regress_plans,
             "alive_confirmed": self.alive_confirmed,
+            "search_rounds": self.search_rounds,
+            "search_expanded": self.search_expanded,
+            "stopped_at_target": self.stopped_at_target,
         }
 
     @staticmethod
@@ -343,7 +380,8 @@ class OneLifeSolver:
 
             processed = 0
             while processed < self.max_frames and not self.failed:
-                pkt = k.latest_frame(timeout=0.5)
+                # 内核可能处于 paused（plan_done 之后）：必须 new_only=False
+                pkt = k.latest_frame(timeout=2.0, new_only=False)
                 pf = percep.update(pkt.ram, pkt.screen, pkt.frame_id)
                 if frame_hook is not None:
                     frame_hook(pkt, pf)
@@ -401,88 +439,81 @@ class OneLifeSolver:
                         self.failure = why
                         break
                 if self.goal_reached:
-                    # 旗杆/结算/过渡阶段必须退出普通进度搜索。
+                    # 旗杆/结算/过渡阶段必须退出普通进度搜索。内核在本轮结束时
+                    # 已暂停，只能用短计划推进，否则帧号不前进、切关永远看不到。
+                    try:
+                        k.plan([[self.adv, 30]], pause_at_end=True,
+                               timeout=PauseTimeout(30))
+                    except (KernelError, TimeoutError) as exc:
+                        self.planning_failed = True
+                        self.failed = True
+                        self.failure = f"plan rejected: {exc}"
+                        break
                     processed += 1
-                    time.sleep(1 / 30)
                     continue
 
-                # 计划由内核逐帧执行；这里只等待并监控生命。
-                if pkt.frame_id < self.plan_until:
-                    processed += 1
-                    time.sleep(1 / 30)
-                    continue
-
-                # 计划结束：做一次前瞻搜索
-                try:
-                    results = k.probe(
-                        self._candidates(),
-                        x_addr=p.player_x_addr,
-                        y_addr=p.player_y_addr,
-                        scroll_x_addr=p.scroll_x_addr,
-                        scroll_page_addr=p.scroll_page_addr,
-                        lives_addr=p.lives_addr,
-                        horizon=self.horizon,
-                        commit_frames=self.commit_frames,
-                        timeout=12.0,
-                    )
-                except Exception as exc:  # noqa: BLE001
-                    self.planning_failed = True
-                    self.failed = True
-                    self.failure = f"search timeout: {exc}"
+                if self.stop_world_x > 0 and self.max_world_x >= self.stop_world_x:
+                    self.stopped_at_target = True
                     break
-                self.probes += 1
-                best = self._choose(results)
+
                 ram_x = _ram_world_x(pkt.ram, p)
                 cur_world_x = wx if ram_x is None else ram_x
-                self._say(f"probe={self.probes} wx={wx:.0f} cur={cur_world_x:.0f} "
-                          f"best={best}")
-                nonadv, why = self._judge_plan(best, cur_world_x, self.nonadv_streak)
-                self.nonadv_streak = nonadv
-                if why:
+
+                # ---- 窗口搜索（内核暂停在快照帧，搜索期间不推进游戏）----
+                try:
+                    r = k.search(commit=self.block_frames, horizon=self.horizon)
+                except (KernelError, TimeoutError, ValueError) as exc:
                     self.planning_failed = True
                     self.failed = True
-                    self.failure = why
-                    if not self.quiet:
-                        for r in results:
-                            self._say(
-                                f"  cand={r.get('candidate')} x={r.get('x')} "
-                                f"y={r.get('y')} wx={r.get('world_x')} "
-                                f"commit=({r.get('x_commit')},{r.get('y_commit')}) "
-                                f"gnd={r.get('on_ground_commit')} "
-                                f"dead={r.get('dead')}/{r.get('dead_frame')}/"
-                                f"{r.get('dead_reason')} lives={r.get('lives')} "
-                                f"lost={r.get('lost_life')} done={r.get('done')}")
-                        try:
-                            import cv2
-                            cv2.imwrite("/tmp/fc_solver_fail.png",
-                                        cv2.cvtColor(pkt.screen, cv2.COLOR_RGB2BGR))
-                            self._say("saved /tmp/fc_solver_fail.png")
-                        except Exception:
-                            pass
+                    self.failure = f"search failed: {exc}"
                     break
-                assert best is not None
-                if int(best["x_commit"]) <= cur_world_x:
-                    # 被接受但没有前进（如先退后助跑）：允许，但要记账
+                self.probes += 1
+                self.search_rounds += 1
+                self.search_expanded += int(r.get("expanded", 0))
+                elapsed = float(r.get("elapsed_s", 0.0))
+                self._say(f"probe={self.probes} search={self.search_rounds} "
+                          f"wx={wx:.0f} cur={cur_world_x:.0f} "
+                          f"x_commit={int(r.get('x_commit', -1))} "
+                          f"alive={bool(r.get('alive'))} "
+                          f"dead={int(r.get('dead_frame', -1))} "
+                          f"expanded={int(r.get('expanded', 0))} "
+                          f"search_s={elapsed:.2f}")
+                if not r.get("alive", False):
+                    self.planning_failed = True
+                    self.failed = True
+                    self.failure = search_failure(cur_world_x,
+                                                 int(r.get("dead_frame", -1)))
+                    self._dump_failure(pkt, r)
+                    break
+                segs = r.get("segments") or []
+                if not segs:
+                    self.planning_failed = True
+                    self.failed = True
+                    self.failure = "search failed: empty segments"
+                    break
+                if int(r.get("x_commit", -1)) <= cur_world_x:
+                    # 被接受但没有前进：允许（先退后助跑），但要记账
+                    self.nonadv_streak += 1
                     self.regress_plans += 1
-
-                segments = self._truncate(
-                    self._candidates()[int(best["candidate"])]
-                )
-                probe_frame = (k.last_probe_frame
-                               if k.last_probe_frame >= 0 else pkt.frame_id)
+                    if self.nonadv_streak >= STUCK_PLANS:
+                        self.planning_failed = True
+                        self.failed = True
+                        self.failure = (f"stuck: {STUCK_PLANS} consecutive "
+                                        f"non-advancing searches")
+                        break
+                else:
+                    self.nonadv_streak = 0
+                # 计划由内核逐帧执行，并在最后一帧原子暂停（C1）
                 try:
-                    ack = k.plan(segments, expect_frame_id=probe_frame, timeout=3.0)
-                except Exception as exc:  # noqa: BLE001
+                    k.plan(segs, expect_frame_id=k.last_search_frame,
+                           pause_at_end=True,
+                           timeout=PauseTimeout(self.block_frames))
+                except (KernelError, TimeoutError) as exc:
                     self.planning_failed = True
                     self.failed = True
                     self.failure = f"plan rejected: {exc}"
                     break
-                assert ack is not None
-                planned = int(ack.get("frames", sum(int(f) for _, f in segments)))
-                self.plan_until = int(ack.get("frame_id", pkt.frame_id)) + planned
-
                 processed += 1
-                time.sleep(1 / 30)
 
             self._confirm_alive(k, percep)
             return self._result_stats(processed, time.perf_counter() - t0)
@@ -496,6 +527,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-frames", type=int, default=3000)
     ap.add_argument("--horizon", type=int, default=150)
     ap.add_argument("--block-frames", type=int, default=45)
+    ap.add_argument("--stop-world-x", type=int, default=STOP_WORLD_X,
+                    help="推进到这个 world x 就停下做存活确认（0 关闭）")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
@@ -504,6 +537,7 @@ def main(argv: list[str] | None = None) -> int:
         max_frames=args.max_frames,
         horizon=args.horizon,
         block_frames=args.block_frames,
+        stop_world_x=args.stop_world_x,
         quiet=args.quiet,
     )
     stats = solver.run()

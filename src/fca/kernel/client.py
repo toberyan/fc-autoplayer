@@ -88,10 +88,15 @@ class KernelClient:
         self._probes: dict[int, queue.Queue] = {}
         self._probe_id = 0
         self._probe_lock = threading.Lock()
-        self._plan_q: queue.Queue = queue.Queue(maxsize=8)
+        self._plans: dict[int, queue.Queue] = {}
         self._plan_id = 0
         self._plan_lock = threading.Lock()
+        self._searches: dict[int, queue.Queue] = {}
+        self._search_id = 0
+        self._search_lock = threading.Lock()
         self.last_probe_frame = -1
+        self.last_plan_frame = -1
+        self.last_search_frame = -1
 
         py = kernel_python or os.environ.get("FCA_KERNEL_PYTHON") or str(_REPO / ".venv314/bin/python")
         if not Path(py).is_file():
@@ -188,11 +193,25 @@ class KernelClient:
                     if q is not None:
                         q.put(msg)
                     continue
-                if msg.get("event") == "plan_ack":
-                    try:
-                        self._plan_q.put_nowait(msg)
-                    except queue.Full:
-                        pass
+                if msg.get("event") in ("plan_ack", "plan_done"):
+                    with self._plan_lock:
+                        q = self._plans.get(int(msg.get("id", -1)))
+                    if q is not None:
+                        try:
+                            q.put_nowait(msg)
+                        except queue.Full:
+                            pass
+                    else:
+                        self._stats.append(msg)
+                    continue
+                if msg.get("event") == "search":
+                    with self._search_lock:
+                        q = self._searches.get(int(msg.get("id", -1)))
+                    if q is not None:
+                        try:
+                            q.put_nowait(msg)
+                        except queue.Full:
+                            pass
                     continue
                 if msg.get("event") == "error":
                     self._error = str(msg.get("error"))
@@ -240,32 +259,108 @@ class KernelClient:
 
     def plan(self, segments: list[list[int]], *,
              expect_frame_id: int | None = None,
+             pause_at_end: bool = False,
              timeout: float = 2.0) -> dict | None:
-        """让内核逐帧执行动作段；可绑定 probe 快照的帧号。
+        """让内核逐帧执行动作段；可绑定 probe/search 快照的帧号。
 
         expect_frame_id 不为 None 时等待内核 ack；帧不匹配会抛 KernelError。
+        pause_at_end 为真时继续等 ``plan_done``，返回该事件（含真实 frame_id）：
+        返回时内核已停在该帧，后续 ``latest_frame(new_only=False)`` 读到的帧号
+        必须与它相同。
         """
+        if expect_frame_id is None and not pause_at_end:
+            self._send_raw({"cmd": "plan", "id": 0, "segments": segments,
+                            "expect_frame_id": None, "pause_at_end": False})
+            return None
         with self._plan_lock:
             self._plan_id += 1
             pid = self._plan_id
-            while True:
-                try:
-                    self._plan_q.get_nowait()
-                except queue.Empty:
-                    break
-        self._send_raw({
-            "cmd": "plan", "id": pid, "segments": segments,
-            "expect_frame_id": expect_frame_id,
-        })
-        if expect_frame_id is None:
-            return None
+            q: queue.Queue = queue.Queue(maxsize=16)
+            self._plans[pid] = q
         try:
-            msg = self._plan_q.get(timeout=timeout)
-        except queue.Empty as exc:
-            raise TimeoutError(f"内核 plan ack 超时（{timeout}s）") from exc
+            self._send_raw({
+                "cmd": "plan", "id": pid, "segments": segments,
+                "expect_frame_id": expect_frame_id,
+                "pause_at_end": bool(pause_at_end),
+            })
+            deadline = time.time() + timeout
+            ack: dict | None = None
+            done: dict | None = None
+            while True:
+                need_ack = expect_frame_id is not None and ack is None
+                need_done = bool(pause_at_end) and done is None
+                if not need_ack and not need_done:
+                    break
+                remaining = deadline - time.time()
+                if remaining <= 0:
+                    raise TimeoutError(self._plan_timeout_msg(pid, need_ack,
+                                                              need_done, timeout))
+                try:
+                    msg = q.get(timeout=remaining)
+                except queue.Empty as exc:
+                    raise TimeoutError(self._plan_timeout_msg(pid, need_ack,
+                                                              need_done, timeout)) from exc
+                if msg.get("event") == "plan_done":
+                    done = msg
+                    continue
+                if msg.get("error"):
+                    raise KernelError(f"内核拒绝 plan：{msg['error']}")
+                ack = msg
+        finally:
+            with self._plan_lock:
+                self._plans.pop(pid, None)
+        if pause_at_end:
+            assert done is not None
+            self.last_plan_frame = int(done.get("frame_id", -1))
+            return done
+        return ack
+
+    @staticmethod
+    def _plan_timeout_msg(pid: int, need_ack: bool, need_done: bool,
+                          timeout: float) -> str:
+        what = "ack" if need_ack and not need_done else (
+            "plan_done" if need_done and not need_ack else "ack+plan_done")
+        return f"内核 plan {what} 超时（{timeout}s, id={pid}）"
+
+    def search(self, *, horizon: int = 150, commit: int = 60, beam: int = 16,
+               step: int = 2, timeout: float = 30.0) -> dict:
+        """让内核在快照上做窗口内 beam search，返回结果字典（含 segments）。
+
+        参数校验放在第一条语句（不碰任何属性），非法一律 ValueError，不静默夹紧。
+        """
+        horizon = int(horizon)
+        commit = int(commit)
+        beam = int(beam)
+        step = int(step)
+        if horizon < 1:
+            raise ValueError(f"horizon 必须 >= 1，得到 {horizon}")
+        if not 1 <= commit <= horizon:
+            raise ValueError(
+                f"commit 必须满足 1 <= commit <= horizon({horizon})，得到 {commit}"
+            )
+        if beam < 1:
+            raise ValueError(f"beam 必须 >= 1，得到 {beam}")
+        if step < 1:
+            raise ValueError(f"step 必须 >= 1，得到 {step}")
+        with self._search_lock:
+            self._search_id += 1
+            sid = self._search_id
+            q: queue.Queue = queue.Queue(maxsize=1)
+            self._searches[sid] = q
+        try:
+            self._send_raw({"cmd": "search", "id": sid, "horizon": horizon,
+                            "commit": commit, "beam": beam, "step": step})
+            try:
+                msg = q.get(timeout=timeout)
+            except queue.Empty as exc:
+                raise TimeoutError(f"内核 search 超时（{timeout}s）") from exc
+        finally:
+            with self._search_lock:
+                self._searches.pop(sid, None)
         if msg.get("error"):
-            raise KernelError(f"内核拒绝 plan：{msg['error']}")
-        return msg
+            raise KernelError(f"内核 search 失败：{msg['error']}")
+        self.last_search_frame = int(msg.get("frame_id", -1))
+        return dict(msg.get("result") or {})
 
     def probe(
         self,
