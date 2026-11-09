@@ -1,0 +1,11 @@
+{
+  "query_student_steps": 357,
+  "actual_query_image_equals_saved_recovery_first_image": true,
+  "teacher_query_action": 131,
+  "candidate_action_with_actual_student_history": 131,
+  "candidate_action_with_current_training_cross_boundary_history": 130,
+  "candidate_action_with_reset_repeated_query_history": 131,
+  "first_recovery_gray_sha256": "1801e0fd4b292883a3b5ea574cc3673797ad0714d865b10bdfe18d2e7c803fcf",
+  "previous_obs_mutates_after_step": true,
+  "consecutive_obs_share_memory": true
+}

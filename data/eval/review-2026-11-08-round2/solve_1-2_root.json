@@ -1,0 +1,14 @@
+{
+  "requested_level": "1-2",
+  "configured_expected_marker": 2,
+  "actual_root_marker": 0,
+  "actual_xy": [
+    40,
+    176
+  ],
+  "lives": 2,
+  "goal_x": -1,
+  "target_level": 3,
+  "method": "real NESEnv boot; intercepted search entry before expansion",
+  "cli_stderr": "solve: \u5173\u5361 1-2 \u6ca1\u914d\u7f6e goal_x\uff0c\u6539\u7528 marker-only \u641c\u7d22\n"
+}

@@ -20,7 +20,7 @@ from fca.decide.policy import PolicyStore
 from fca.decide.rules import RuleController, RuleDecision
 from fca.decide.slow_loop import SlowLoop
 from fca.encode.state import encode_checked
-from fca.kernel.client import KernelClient, run_boot
+from fca.kernel.client import KernelClient, KernelError, run_boot
 from fca.perceive.oam import OamPerception
 from fca.perceive.structured import to_world_state
 
@@ -80,6 +80,7 @@ class DualLoop:
         self._mpc_cooldown_until = -1
         self.mpc_calls = 0
         self.mpc_wins = 0
+        self.mpc_resumes = 0
 
         self.store = PolicyStore(Policy(target="advance_right", risk="normal"))
         self.advance_bits = profile.advance_bits or pack(Button.RIGHT)
@@ -114,6 +115,30 @@ class DualLoop:
             f"src={policy.source} review={policy.needs_review} {extra}"
         )
 
+    def _resume_after_probe(self, k: KernelClient, pkt) -> None:
+        """probe/search 会把内核置为 paused；主循环随后只用 send 送键，
+        内核不会自行恢复。这里用空 plan 绑定**探测时的实际帧号**解除暂停。
+
+        不能用 ``pkt.frame_id``：内核 60 Hz、快环 30 Hz，从 ``latest_frame``
+        到 ``probe`` 之间内核通常已经前进 1~2 帧；用旧帧号会 plan_ack 失败，
+        内核继续暂停，主循环随后 ``latest_frame`` 超时——实测 600 帧只跑到 220。
+        """
+        probe_frame = int(getattr(k, "last_probe_frame", -1))
+        if probe_frame < 0 and hasattr(k, "latest_frame"):
+            try:
+                # 内核已暂停时，最后发布的帧就是暂停帧；比旧 pkt 更可靠。
+                probe_frame = int(k.latest_frame(timeout=0.2, new_only=False).frame_id)
+            except Exception:      # noqa: BLE001 - 读不到就退回旧帧号
+                probe_frame = -1
+        frame_id = probe_frame if probe_frame >= 0 else int(pkt.frame_id)
+        try:
+            k.resume(frame_id)
+            self.mpc_resumes += 1
+        except (KernelError, TimeoutError) as exc:
+            # 帧已推进说明内核本来就在跑（或探测前就失败），不需要恢复。
+            if not self.quiet:
+                print(f"[mpc] resume skipped frame={frame_id}: {exc}")
+
     def _run_mpc(self, k: KernelClient, pf, pkt) -> None:
         if pf.player is None or pf.player.box is None:
             return
@@ -141,6 +166,8 @@ class DualLoop:
                 print(f"[mpc] probe failed: {exc}")
             self._mpc_cooldown_until = pkt.frame_id + 60
             return
+        finally:
+            self._resume_after_probe(k, pkt)
 
         self.mpc_calls += 1
         safe = [r for r in results if not r.get("done")]
@@ -355,6 +382,7 @@ class DualLoop:
                 "policy_updates": self.policy_updates,
                 "mpc_calls": self.mpc_calls,
                 "mpc_wins": self.mpc_wins,
+                "mpc_resumes": self.mpc_resumes,
                 "policy": self.store.get(),
                 "slow_predictions": self.slow.predictions if self.slow else 0,
                 "slow_errors": self.slow.errors if self.slow else 0,

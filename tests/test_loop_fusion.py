@@ -1,6 +1,8 @@
 """C6：loop.py 两处一致性 —— lives 读 RAM、YOLO 实体改为合并。脱 ROM。"""
+from types import SimpleNamespace
+
 from fca.contracts import Box, Entity
-from fca.loop import _ram_lives, merge_entities
+from fca.loop import DualLoop, _ram_lives, merge_entities
 
 
 class _Pkt:
@@ -56,3 +58,58 @@ def test_merge_entities_does_not_mutate_inputs():
     merged = merge_entities(base, extra)
     assert base == base_copy and extra == extra_copy
     assert len(merged) == 2 and merged is not base
+
+
+def _mpc_profile():
+    return SimpleNamespace(
+        player_x_addr=0x03AD, player_y_addr=0x03B8,
+        scroll_x_addr=0x071C, scroll_page_addr=0x071A,
+        lives_addr=0x075A, advance_bits=0x82, wall_jump=False,
+    )
+
+
+class _FakeProbeKernel:
+    def __init__(self, resume_error=None, probe_frame=-1):
+        self.resumed: list[int] = []
+        self.resume_error = resume_error
+        self.last_probe_frame = probe_frame
+
+    def probe(self, candidates, **kw):
+        return []
+
+    def resume(self, frame_id):
+        self.resumed.append(int(frame_id))
+        if self.resume_error is not None:
+            raise self.resume_error
+
+
+def _mpc_call(loop, kernel):
+    pf = SimpleNamespace(player=SimpleNamespace(box=SimpleNamespace(x=10.0)),
+                         scroll_x=0.0)
+    loop._run_mpc(kernel, pf, SimpleNamespace(frame_id=42))
+    return pf
+
+
+def test_mpc_probe_resumes_paused_kernel():
+    loop = DualLoop(_mpc_profile(), use_laya=False, quiet=True)
+    kernel = _FakeProbeKernel()
+    _mpc_call(loop, kernel)
+    assert kernel.resumed == [42]
+    assert loop.mpc_resumes == 1
+
+
+def test_mpc_resume_failure_does_not_raise():
+    loop = DualLoop(_mpc_profile(), use_laya=False, quiet=True)
+    kernel = _FakeProbeKernel(resume_error=TimeoutError("already running"))
+    _mpc_call(loop, kernel)
+    assert kernel.resumed == [42]          # 尝试过恢复
+    assert loop.mpc_resumes == 0           # 但帧已推进时不计成功
+
+
+def test_mpc_resume_uses_actual_probe_frame():
+    """内核 60 Hz、快环 30 Hz：探测帧通常比 pkt.frame_id 新 1~2 帧。"""
+    loop = DualLoop(_mpc_profile(), use_laya=False, quiet=True)
+    kernel = _FakeProbeKernel(probe_frame=45)
+    _mpc_call(loop, kernel)
+    assert kernel.resumed == [45]
+    assert loop.mpc_resumes == 1

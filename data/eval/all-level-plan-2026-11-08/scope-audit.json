@@ -1,0 +1,61 @@
+{
+  "scope": "analysis only; synthetic life counter sequence, not an actual NES death replay",
+  "campaign_source_sha256": "eeea5b1f2c14f43c309ab6381bb8442dca9fc386b501941fa6e31644e61093eb",
+  "life_counter_sequence": [
+    2,
+    3,
+    2
+  ],
+  "expected_death_count": 1,
+  "observed_campaign_exit_code": 0,
+  "observed_campaign_result": {
+    "campaign_clear": true,
+    "life_lost": false,
+    "frames": 2,
+    "end_x": 0,
+    "max_x": 0,
+    "lives_start": 2,
+    "lives_final": 2,
+    "stale": 0,
+    "stale_sent": 0,
+    "skipped": 0,
+    "protocol_violation": false,
+    "strict": true,
+    "levels": [
+      {
+        "id": "synthetic",
+        "clear": true,
+        "frames": 2,
+        "end_x": 0,
+        "max_x": 0
+      }
+    ]
+  },
+  "rom_md5_repo_payload": "9c1f8d9b87bcc769b252639bbe4c171a",
+  "rom_md5_full_file": "14fbc3c89523b265e6554cddbe21bc77",
+  "reference_tas": {
+    "publication": "https://tasvideos.org/3728M",
+    "authors": [
+      "HappyLee",
+      "Mars608"
+    ],
+    "movie": "happylee_mars608-smb-warpless.fm2",
+    "emulator": "FCEUX 2.2.1",
+    "input_frames": 67117,
+    "rom_filename": "Super Mario Bros. (JU) [!]",
+    "rom_checksum_base64": "jjYwGG411HcjG/j9UOVM3Q==",
+    "rom_checksum_hex": "8e3630186e35d477231bf8fd50e54cdd",
+    "palFlag": 0,
+    "NewPPU": 0,
+    "header_source": "Downloaded public input archive; examined header and frame count only; not replayed"
+  },
+  "compound_probability_examples": {
+    "0.99_pow_32": 0.7249803359578534,
+    "0.999_pow_32": 0.9684910757595268,
+    "per_stage_for_95_percent_campaign": 0.998398368533228
+  },
+  "notes": [
+    "Different ROM hashes require compatibility analysis; reference is not verified on current ROM/emulator.",
+    "Do not interpret synthetic life count test as actual full-game validation."
+  ]
+}

@@ -1,0 +1,188 @@
+[
+  {
+    "python": "3.12.9",
+    "numpy": "2.2.6",
+    "threads_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": null
+    },
+    "threadpool": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/toberyan/workspace/fc-autoplayer/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "n": 250,
+    "p50_ms": 0.1161195,
+    "p99_ms": 0.13753291,
+    "max_ms": 0.140003,
+    "wall_s": 0.034842706998460926,
+    "cpu_s": 0.034256379,
+    "rss_kib": 36780,
+    "weights_nbytes": 2232340,
+    "macs_per_prediction": 557696,
+    "label": "one"
+  },
+  {
+    "python": "3.12.9",
+    "numpy": "2.2.6",
+    "threads_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    },
+    "threadpool": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 16,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/toberyan/workspace/fc-autoplayer/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "n": 250,
+    "p50_ms": 0.3305315,
+    "p99_ms": 1.6909465199999942,
+    "max_ms": 2.051833,
+    "wall_s": 0.1107189809990814,
+    "cpu_s": 1.735521873,
+    "rss_kib": 36320,
+    "weights_nbytes": 2232340,
+    "macs_per_prediction": 557696,
+    "label": "default"
+  },
+  {
+    "python": "3.12.9",
+    "numpy": "2.2.6",
+    "threads_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    },
+    "threadpool": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 16,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/toberyan/workspace/fc-autoplayer/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "n": 250,
+    "p50_ms": 0.36302449999999997,
+    "p99_ms": 1.9575680599999996,
+    "max_ms": 2.684516,
+    "wall_s": 0.17452546500135213,
+    "cpu_s": 2.5646867660000003,
+    "rss_kib": 36296,
+    "weights_nbytes": 2232340,
+    "macs_per_prediction": 557696,
+    "label": "default"
+  },
+  {
+    "python": "3.12.9",
+    "numpy": "2.2.6",
+    "threads_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": null
+    },
+    "threadpool": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/toberyan/workspace/fc-autoplayer/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "n": 250,
+    "p50_ms": 0.0271505,
+    "p99_ms": 0.21531206,
+    "max_ms": 0.220082,
+    "wall_s": 0.019668785000249045,
+    "cpu_s": 0.01919211400000001,
+    "rss_kib": 36596,
+    "weights_nbytes": 2232340,
+    "macs_per_prediction": 557696,
+    "label": "one"
+  },
+  {
+    "python": "3.12.9",
+    "numpy": "2.2.6",
+    "threads_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": null
+    },
+    "threadpool": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/toberyan/workspace/fc-autoplayer/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "n": 250,
+    "p50_ms": 0.11480950000000001,
+    "p99_ms": 0.14181265999999998,
+    "max_ms": 0.153227,
+    "wall_s": 0.03527921999921091,
+    "cpu_s": 0.034033943,
+    "rss_kib": 36700,
+    "weights_nbytes": 2232340,
+    "macs_per_prediction": 557696,
+    "label": "one"
+  },
+  {
+    "python": "3.12.9",
+    "numpy": "2.2.6",
+    "threads_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    },
+    "threadpool": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 16,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/toberyan/workspace/fc-autoplayer/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+        "version": "0.3.29",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "n": 250,
+    "p50_ms": 0.30098650000000005,
+    "p99_ms": 2.02292426,
+    "max_ms": 2.110384,
+    "wall_s": 0.12917477900191443,
+    "cpu_s": 1.979979697,
+    "rss_kib": 35992,
+    "weights_nbytes": 2232340,
+    "macs_per_prediction": 557696,
+    "label": "default"
+  }
+]

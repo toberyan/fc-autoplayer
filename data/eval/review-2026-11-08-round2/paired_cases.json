@@ -1,0 +1,16 @@
+{
+  "recovery_fixes": [
+    [
+      50,
+      "0x80",
+      1
+    ]
+  ],
+  "recovery_regressions": [
+    [
+      1000,
+      "0x40",
+      1
+    ]
+  ]
+}

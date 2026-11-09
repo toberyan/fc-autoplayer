@@ -1,0 +1,520 @@
+{
+  "datasets": [
+    {
+      "file": "smb_1-1_vision.npz",
+      "sha256": "78309e9001ea0d57130d5a424b084a6d6ddbd1863df06015f802d3ccc35fd6e2",
+      "keys": [
+        "F",
+        "y",
+        "diag",
+        "frame_hw"
+      ],
+      "shape": [
+        2046,
+        60,
+        64
+      ],
+      "classes": {
+        "0": 14,
+        "64": 16,
+        "66": 4,
+        "130": 1518,
+        "131": 494
+      },
+      "query_n": 0,
+      "start_diag": [
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "end_diag": [
+        147,
+        176,
+        47,
+        12,
+        2,
+        0,
+        0
+      ],
+      "exact_duplicate_conflict_groups": 1,
+      "unavoidable_label_errors": 2,
+      "max_exact_fit_accuracy": 0.9990224828934506,
+      "class_majority_accuracy": 0.7419354838709677
+    },
+    {
+      "file": "smb_1-1_vision_recovery.npz",
+      "sha256": "69fadfaa438723bea3617c9cfa85ebd779969d0bb5cdb8c75e26e387a691d4b4",
+      "keys": [
+        "F",
+        "y",
+        "diag",
+        "query",
+        "frame_hw"
+      ],
+      "shape": [
+        2193,
+        60,
+        64
+      ],
+      "classes": {
+        "0": 13,
+        "66": 44,
+        "128": 4,
+        "130": 1648,
+        "131": 484
+      },
+      "query_n": 1,
+      "start_diag": [
+        [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ],
+        [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ],
+        [
+          110,
+          172,
+          100,
+          2,
+          2,
+          0,
+          0
+        ],
+        [
+          110,
+          168,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      ],
+      "end_diag": [
+        142,
+        176,
+        52,
+        12,
+        2,
+        0,
+        0
+      ],
+      "exact_duplicate_conflict_groups": 2,
+      "unavoidable_label_errors": 2,
+      "max_exact_fit_accuracy": 0.9990880072959416,
+      "class_majority_accuracy": 0.7514819881440948
+    },
+    {
+      "file": "smb_1-1_vision120.npz",
+      "sha256": "ac8e8cfe4a5dbe453c27a77ab78bb6b016fe7ab5e0a758f5a301df50799417ef",
+      "keys": [
+        "F",
+        "y",
+        "diag",
+        "frame_hw"
+      ],
+      "shape": [
+        2046,
+        120,
+        128
+      ],
+      "classes": {
+        "0": 14,
+        "64": 16,
+        "66": 4,
+        "130": 1518,
+        "131": 494
+      },
+      "query_n": 0,
+      "start_diag": [
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          40,
+          176,
+          0,
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "end_diag": [
+        147,
+        176,
+        47,
+        12,
+        2,
+        0,
+        0
+      ],
+      "exact_duplicate_conflict_groups": 1,
+      "unavoidable_label_errors": 2,
+      "max_exact_fit_accuracy": 0.9990224828934506,
+      "class_majority_accuracy": 0.7419354838709677
+    }
+  ],
+  "models": [
+    {
+      "train_accuracy": [
+        0.992668628692627
+      ],
+      "n_samples": [
+        2046
+      ],
+      "stack": [
+        4
+      ],
+      "frame_hw": [
+        60,
+        64
+      ],
+      "input_dim": [
+        15360
+      ],
+      "classes": [
+        0,
+        64,
+        66,
+        130,
+        131
+      ],
+      "file": "fc_smb_vision_policy.npz",
+      "params": 3965957,
+      "weight_mib": 15.128925323486328
+    },
+    {
+      "train_accuracy": [
+        0.9833822250366211
+      ],
+      "n_samples": [
+        2046
+      ],
+      "stack": [
+        4
+      ],
+      "frame_hw": [
+        120,
+        128
+      ],
+      "input_dim": [
+        61440
+      ],
+      "classes": [
+        0,
+        64,
+        66,
+        130,
+        131
+      ],
+      "file": "fc_smb_vision_policy120.npz",
+      "params": 15762437,
+      "weight_mib": 60.12892532348633
+    },
+    {
+      "train_accuracy": [
+        0.8888888955116272
+      ],
+      "n_samples": [
+        4239
+      ],
+      "stack": [
+        4
+      ],
+      "frame_hw": [
+        60,
+        64
+      ],
+      "input_dim": [
+        15360
+      ],
+      "classes": [
+        0,
+        64,
+        66,
+        128,
+        130,
+        131
+      ],
+      "file": "fc_smb_vision_policy_dagger.npz",
+      "params": 3966086,
+      "weight_mib": 15.129417419433594
+    }
+  ],
+  "concatenated_stack4": {
+    "frames": 4239,
+    "cross_trajectory_stack_indices": [
+      2046,
+      2047,
+      2048
+    ],
+    "boundary_diagnostics": {
+      "expert_end": [
+        147,
+        176,
+        47,
+        12,
+        2,
+        0,
+        0
+      ],
+      "recovery_start": [
+        110,
+        176,
+        100,
+        2,
+        2,
+        0,
+        0
+      ]
+    },
+    "exact_conflict_groups": 3,
+    "unavoidable_label_errors": 4,
+    "max_exact_fit_accuracy": 0.9990563812219864,
+    "conflict_examples": [
+      {
+        "indices": [
+          [
+            1945,
+            130
+          ],
+          [
+            1946,
+            130
+          ],
+          [
+            1947,
+            130
+          ],
+          [
+            1948,
+            130
+          ],
+          [
+            1949,
+            130
+          ],
+          [
+            1993,
+            130
+          ],
+          [
+            1994,
+            130
+          ],
+          [
+            1995,
+            130
+          ],
+          [
+            1996,
+            130
+          ],
+          [
+            1997,
+            130
+          ],
+          [
+            2041,
+            130
+          ],
+          [
+            2042,
+            130
+          ],
+          [
+            2043,
+            130
+          ],
+          [
+            2044,
+            0
+          ],
+          [
+            2045,
+            0
+          ]
+        ],
+        "counts": {
+          "130": 13,
+          "0": 2
+        }
+      },
+      {
+        "indices": [
+          [
+            2560,
+            130
+          ],
+          [
+            2561,
+            130
+          ],
+          [
+            2562,
+            131
+          ]
+        ],
+        "counts": {
+          "130": 2,
+          "131": 1
+        }
+      },
+      {
+        "indices": [
+          [
+            4148,
+            130
+          ],
+          [
+            4149,
+            130
+          ],
+          [
+            4150,
+            130
+          ],
+          [
+            4178,
+            130
+          ],
+          [
+            4179,
+            130
+          ],
+          [
+            4180,
+            130
+          ],
+          [
+            4181,
+            130
+          ],
+          [
+            4182,
+            130
+          ],
+          [
+            4183,
+            130
+          ],
+          [
+            4184,
+            130
+          ],
+          [
+            4185,
+            130
+          ],
+          [
+            4186,
+            130
+          ],
+          [
+            4187,
+            130
+          ],
+          [
+            4188,
+            130
+          ],
+          [
+            4189,
+            130
+          ],
+          [
+            4190,
+            130
+          ]
+        ],
+        "counts": {
+          "130": 36,
+          "0": 1
+        }
+      }
+    ]
+  },
+  "synthetic_downsample": {
+    "current_unique": [
+      0
+    ],
+    "block_area_mean_unique": [
+      127
+    ],
+    "description": "alternating pixel columns; current helper selects pixels, not spatial means"
+  },
+  "limits": [
+    "Exact label conflicts do not prove that different actions are both necessary; multiple safe actions may exist.",
+    "No teacher search or training performed."
+  ]
+}

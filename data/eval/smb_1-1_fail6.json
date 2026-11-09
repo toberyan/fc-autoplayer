@@ -1,0 +1,6 @@
+[{"frame":50,"frames":1,"bits":"0x00"},
+ {"frame":50,"frames":1,"bits":"0x40"},
+ {"frame":300,"frames":1,"bits":"0x80"},
+ {"frame":300,"frames":1,"bits":"0x81"},
+ {"frame":300,"frames":1,"bits":"0x00"},
+ {"frame":300,"frames":1,"bits":"0x40"}]

@@ -23,6 +23,7 @@ from fca.route import (
     rom_md5,
     save_route,
     segments_frames,
+    trim_segments,
 )
 from tests.fake_env import FakeEnv
 
@@ -304,3 +305,62 @@ def test_main_hash_out_writable_creates_parent(tmp_path, monkeypatch):
     # .venv 里没有 nes-py：应当在建好父目录之后以 2 退出，且不是 traceback
     assert rc == 2
     assert out.parent.is_dir()
+
+
+def test_prefix_route_starts_at_expected_marker_and_clears():
+    script = [
+        {"x": 40, "y": 176, "scroll": 0, "lives": 2, "level0": 0, "level1": 0},
+        {"x": 40, "y": 176, "scroll": 0, "lives": 2, "level0": 0, "level1": 2},
+        {"x": 42, "y": 176, "scroll": 0, "lives": 2, "level0": 0, "level1": 3},
+        {"x": 44, "y": 176, "scroll": 0, "lives": 2, "level0": 0, "level1": 3},
+    ]
+    env = FakeEnv(script)
+    route = _route(
+        level="1-2", boot_frames=0, prefix_segments=[[0, 2]], prefix_frames=2,
+        start_marker=2, start_x=40, start_y=176,
+        segments=[[0, 2]], total_frames=2, end_x=44,
+    )
+    rep = replay_route(env, route, [], do_reset=False, target_level=3)
+    assert rep.level_clear is True
+    assert rep.frames == 2
+
+
+def test_prefix_route_rejects_wrong_start_marker():
+    script = [
+        {"x": 40, "y": 176, "scroll": 0, "lives": 2, "level0": 0, "level1": 0},
+        {"x": 40, "y": 176, "scroll": 0, "lives": 2, "level0": 0, "level1": 2},
+    ]
+    env = FakeEnv(script)
+    route = _route(
+        level="1-2", boot_frames=0, prefix_segments=[[0, 2]], prefix_frames=2,
+        start_marker=0, segments=[[0, 1]], total_frames=1,
+    )
+    with pytest.raises(RouteError, match="start_marker"):
+        replay_route(env, route, [], do_reset=False, target_level=3)
+
+
+def test_validate_route_rejects_bad_prefix_frames():
+    route = _route(prefix_segments=[[0, 2]], prefix_frames=3)
+    with pytest.raises(RouteError, match="prefix"):
+        save_route("/tmp/does-not-matter.json", route)
+
+
+def test_level_entry_12_exposes_start_contract():
+    from fca.route import load_level_entry
+
+    e = load_level_entry("supermario", "1-2")
+    assert e["start_marker"] == 2
+    assert e["start_x"] == 40 and e["start_y"] == 176
+    assert str(e["prefix"]).endswith("supermario_1-1.json")
+    e11 = load_level_entry("supermario", "1-1")
+    assert e11["start_marker"] == 0
+    assert e11["prefix"] is None
+
+
+def test_trim_segments_keeps_exact_prefix():
+    segs = [[0x80, 5], [0x83, 7], [0x00, 3]]
+    assert trim_segments(segs, 0) == []
+    assert trim_segments(segs, 5) == [[0x80, 5]]
+    assert trim_segments(segs, 8) == [[0x80, 5], [0x83, 3]]
+    assert trim_segments(segs, 100) == segs
+    assert segments_frames(trim_segments(segs, 8)) == 8

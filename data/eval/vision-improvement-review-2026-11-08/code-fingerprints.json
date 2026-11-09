@@ -1,0 +1,10 @@
+{
+  "scripts/train_vision_policy.py": "ebc3c96669d3f6790c54e595065027679682904c3f3154962e189bd925ef8a06",
+  "scripts/play_vision.py": "121494394f05d107da3fd011439ad6c78f21fece240a9965cd8fb28e7df69cb1",
+  "scripts/collect_vision_policy.py": "d02cb93bd23b70c7b9a2ef4b8cdc8ebd913e25f4110ffc149747278fc46d1da6",
+  "scripts/collect_vision_recovery.py": "1e670cbc834b17618a8c6e4b556efaae6ad0e242b2c82c570c691b629e95460d",
+  "src/fca/live.py": "54f3457379d5a9fd019ec5d2b9613eb4917ce69549634a10743f2f34809cb65d",
+  "src/fca/search.py": "a74b48850b890ffe17fe97e5d366d6e90406d8edef4cf5aad68bdd14c670158f",
+  "src/fca/teacher.py": "89615068e9dcdf64c81a813cd0c815581036c60f8e5056093071859e37b52b9c",
+  "scripts/compare_eval.py": "5ba4ff73a5c8cf5216ca88c5eedaa42e13323643f75d4c85f1052dc7631c302a"
+}

@@ -1,0 +1,40 @@
+{
+  "aug": {
+    "n_samples": [
+      24000
+    ],
+    "train_accuracy": [
+      0.999916672706604
+    ]
+  },
+  "dynamic": {
+    "n_samples": [
+      4041
+    ],
+    "n_query": [
+      1
+    ],
+    "train_accuracy": [
+      0.9995051026344299
+    ]
+  },
+  "dynamic_1000": {
+    "n_samples": [
+      5128
+    ],
+    "n_query": [
+      2
+    ],
+    "train_accuracy": [
+      0.9998049736022949
+    ]
+  },
+  "recovery": {
+    "n_samples": [
+      3999
+    ],
+    "train_accuracy": [
+      0.9992498159408569
+    ]
+  }
+}

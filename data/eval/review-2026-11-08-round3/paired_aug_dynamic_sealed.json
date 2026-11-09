@@ -1,0 +1,107 @@
+{
+  "baseline": "models/fc_smb_local_policy_aug.npz",
+  "candidate": "models/fc_smb_local_policy_aug_dynamic.npz",
+  "suite": "data/eval/smb_1-1_sealed_seed20261109.json",
+  "baseline_summary": "SUMMARY 48/64 clear (exact=5) wilson95=[0.632,0.840]",
+  "candidate_summary": "SUMMARY 46/64 clear (exact=39) wilson95=[0.599,0.814]",
+  "paired": {
+    "base_pass": 48,
+    "cand_pass": 46,
+    "total": 64,
+    "fixed": [],
+    "regressed": [
+      [
+        582,
+        128,
+        6
+      ],
+      [
+        820,
+        66,
+        3
+      ]
+    ],
+    "both_fail": [
+      [
+        37,
+        0,
+        2
+      ],
+      [
+        111,
+        0,
+        2
+      ],
+      [
+        114,
+        0,
+        12
+      ],
+      [
+        136,
+        64,
+        12
+      ],
+      [
+        136,
+        66,
+        1
+      ],
+      [
+        275,
+        0,
+        3
+      ],
+      [
+        295,
+        66,
+        12
+      ],
+      [
+        517,
+        64,
+        12
+      ],
+      [
+        522,
+        64,
+        3
+      ],
+      [
+        644,
+        66,
+        6
+      ],
+      [
+        667,
+        0,
+        6
+      ],
+      [
+        701,
+        66,
+        12
+      ],
+      [
+        793,
+        0,
+        12
+      ],
+      [
+        839,
+        131,
+        3
+      ],
+      [
+        890,
+        130,
+        3
+      ],
+      [
+        1143,
+        0,
+        3
+      ]
+    ]
+  }
+}

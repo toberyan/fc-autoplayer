@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "reason": "clear",
+  "frames": 1995,
+  "end_x": 3266,
+  "lives_start": 2,
+  "lives_final": 2,
+  "elapsed_s": 222.06341329699717,
+  "expanded": 133245,
+  "layers": 1002,
+  "stuck_x": 3266,
+  "search_elapsed_s": 219.40552821899837,
+  "error": "",
+  "query": {
+    "frame": 50,
+    "bits": 128,
+    "frames": 1,
+    "ram_sha256": "df38457625717f1e4a776ce0b3d4501648345e93dcb339400910337d7aa24d25",
+    "diag": [
+      92,
+      176,
+      17,
+      0,
+      2,
+      0,
+      0
+    ]
+  },
+  "settings": {
+    "beam": 32,
+    "step": 2,
+    "max_frames": 4000,
+    "seconds": 300,
+    "fingerprint": "dynamic"
+  }
+}

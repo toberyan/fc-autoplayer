@@ -7,6 +7,204 @@
 - 目标机器：ThinkBook X G2，Ultra 9 285H，16 核，无独显，Deepin 25
 - 验证：`pytest -q` → **69 passed**
 
+> **2026-11-08 更新**：本地 MLP 策略（`scripts/play_local.py`）已在 60 Hz 内核上
+> 闭环一命通关 1-1：专家轨迹模型 2046 帧、0 掉命；扰动增广模型 2067 帧、0 掉命，
+> 24 个单帧扰动回归中 17 个仍清关。推理 p50 0.7~1.0 ms / p99 1.9~3.3 ms。
+> `scripts/play_campaign.py` 已支持同内核跨关切换（1-1 单关 campaign 验证通过）；
+> 1-2 的 `search_level(goal_x=-1, target_level=3)` 卡在 x≈2321~2331 的坑/移动平台，
+> 需要更强的教师，暂未生成 1-2 模型。训练链路见 README 的“本地模型实时操作”。
+> 下文“1-1 未完成”是 2026-10-25 的历史结论。
+
+> **2026-11-08 P0/P1 修正（当前）**：动作契约已修正并回归：Down=`0x20`、
+> Down+Right=`0xA0`（`0x04` 是 Select）；`scripts/replay_fm2.py` 不再把
+> `Button` 位序号直接 OR 成掩码。全量测试（不含硬件加速）245 passed。
+>
+> **1-2 的出口不是“站在短管顶上按 Down”。** 目标 ROM 实测：短管在 y≈128
+> 有一个朝左的侧向开口；从短管顶跳下到 y≈128 的台阶，按住 Right 走进开口，
+> 会进入旗杆所在的 above-ground 区域。该区域约需 518 帧完成降旗/走向城堡，
+> marker 才从 2 变 3。旧结论“x≈2674 的高平台/旗杆顶触发不了”实际是搜索停
+> 在**侧管入口上方**，随后又跳进了 warp zone（marker 仍为 2）。
+>
+> 新的 1-2 教师路线已落盘并自回放验证：
+> `data/routes/supermario_1-2.json`，`fca.replay` 输出
+> `{"level_clear":true,"life_lost":false,"frames":2890,"end_x":3266}`。
+> 路线包含 1-1 前置、侧管入口和 518 帧过场；`configs/games.toml` 的
+> 1-2 actions 保留 Down/Down+Right 供蹲滑/下管机制使用。
+>
+> 启动阶段已可全部由模型产生按键：`models/fc_smb_boot_policy.npz`（二分类
+> MLP，`LocalPolicy` 已支持 sklearn 单 logit 输出）在 reset 后第 32/33 帧
+> 输出 Start；`scripts/verify_boot_route.py` 验证 1-1→1-2 过场 576 帧全部输出 0
+> 并到达 marker=2 起点。内核实时入口改为原子 boot plan：Start 模型给出后把
+> `[Start,2]+[0,178]` 绑定观察帧并 `pause_at_end`，精确停在 Start+180，
+> `play_local --strict` 实测 2044 帧清关、stale/skipped=0。多偏移 bootrobust
+> 模型（0..8 帧混合）实测闭环失败，不作为部署权重。60 Hz 内核 campaign
+> `configs/campaigns/supermario_w1.json` 严格实测：
+> `{"campaign_clear":true,...,"frames":4852,"stale":0,"skipped":0,
+> "levels":[1-1 2044 帧, 1-2 2808 帧]}`，生命 2→2；证据
+> `data/eval/campaign-2026-11-08/supermario_1-1_1-2_strict.json`。
+>
+> 32 关 marker 表已抽象到 `src/fca/games/smb.py`（8×4）；1-1=0/1、1-2=2/3
+> 经真实轨迹验证；1-3 实测起点 marker=3（HUD 已是 1-3，castle 在左，与
+> 1-3 地图一致），说明简单 `(world<<4)|(level*2)` 不是全局规律，表已加逐关
+> 覆盖。1-3 的 beam 搜索在 x≈1150~1200 的移动平台/升降区全灭；已试
+> beam 32/64/128/256、step 1/2、dynamic 指纹、backoff 60、Down、左跳/下左
+> 组合、局部时序网格与随机快照 rollout，均未越过 lift 的 scroll≈1040~1089。新增
+> `--resume-backoff` 从 frontier 末帧前 N 帧续搜，避免在必死末帧浪费预算。
+>
+> 参考 TAS（HappyLee/Mars608 warpless FM2）已下载并做逐帧原子回放：在目标
+> ROM 上 1-1 即 desync（frame≈1140 掉命，offset 0..10 同结论）；该 TAS 的
+> 1-3 还使用 Koopa ground clip，不能作为本 ROM 的示范。1-3 的下一步必须是
+> 完整快照档案/Go-Explore 或人工示范，不能继续加 beam 宣称完成。其余关卡的
+> 起点/清关仍必须逐关复核；模型/路线缺失时 campaign 会明确失败，不会把
+> 模板当通关证据。
+>
+> **1-3 根因（本轮新增）**：`scripts/lift_task.py` 固化了进入升降段前 5 个
+> 安全落点（400/420/440/460/470 帧）的完整 RAM/OAM/截图/动作前缀。固定
+> `right+B` 探针显示：搜索的 `_death_reason` 在 y 到 248/回绕 0 时判 `fell`，
+> 但实际生命一直是 2——升降平台会把 y 带过 240 再回卷，旧的 y 阈值判死把
+> 真实存活状态误杀。已加 `--death-mode lives`（只以生命减少判死）和回归
+> 测试 `tests/test_search_level.py::test_death_mode_lives_ignores_platform_y_wrap`；
+> 证据在 `data/eval/lift-task/task.json`（5/5 入口 predicted death 而 actual
+> 掉命为 -1）。1-3 已用该模式重搜，从旧 x≈1200 死锁推进到 **x≈1342**
+> （升降段对岸前），未再出现 y 误杀；剩余卡点是离开升降平台的时机/落点。
+> 已补 `src/fca/platform_phase.py`（OAM+屏幕块相位）和 `scripts/archive_search.py`
+> （最小状态档案，按新相位分配预算），用于保住旧 beam 丢掉的平台相位。
+>
+> **1-3 升降段部分复现（本轮新增）**：从进入升降段前的安全落点 `wx=1160`
+> 出发，档案找到 121 帧可回放分支到达 `wx=1339`（稳定，
+> `data/routes/supermario_1-3_lift_1160.json` / `..._1339.json`）；再用
+> `[0:1, right+B:4, right+jump:20, 0:40, right+jump:20, 0:120]` 205 帧
+> 到达 `wx=1796`、`x=210/y=184/scroll=1586`，但末态在空中，不是稳定落脚。
+> 完整前缀 `data/routes/supermario_1-3_lift_crossed.json`（889 帧）可回放。
+> 高柱平台顶约 `wx≈1665~1785 / y≈177`；玩家 y 是碰撞盒顶部，脚底=y+32，
+> 站在平台上时玩家 y≈145。精确时序网格 J=23 只到 `wx=1660`，是距左边界
+> 的缺口，不是 7 px 容差；已改用画面绿色平台顶的脚底接触判定。1-3 仍未
+> 清关，不能宣称完成。
+>
+> **2026-11-08 契约修复（本轮）**：全量测试 **264 passed**。
+> - OAM 改为 NES 真实布局 `(y,tile,attr,x)`；旧测试把 x 写进第二字节，
+>   已用独立真实布局覆盖横移/纵移/tile/隐藏；横移 40 px 现在会改变相位键。
+> - 死亡配置贯通：`death_mode` 从关卡配置读取（1-3=`lives`），教师搜索/
+>   回放、恢复查询、vision recovery 共用；回放逐帧锁存生命下降，区分
+>   terminated（死亡）与 truncated（未完成）；搜索也锁存 2→3→2 的加命后掉命。
+> - 特征编码统一：RAM/255、历史位保持 0/1；训练/推理共用
+>   `normalize_batch`/`encode_observation`。动作历史训练要求显式
+>   `prev_action`（旧数据需 `--allow-derived-history`），评测/恢复传入真实
+>   上一步按键；恢复缓存 tag 加 `cv2` 使旧缓存失效。
+> - 档案 v2：节点携带 vx/vy/support_frames/last_bits；键用 world x、速度相位、
+>   支撑帧；队列超限后进入 reservoir 重新采样，不再永久丢弃旧相位。
+> 这些修复不等于 1-3 已通关；高柱落脚仍在搜索。
+>
+> **P1 重新认证（本轮）**：旧 1339 锚点按脚底像素支撑未通过；从 1160 重搜
+> 得到新锚点 **wx=1611 / x=239,y=161 / scroll=1372 / support=5**，完整前缀
+> 824 帧：`data/routes/supermario_1-3_lift_1611.json`。从 1611 再向右搜
+> 240 s 无进展（best_wx=1611）；画面显示下一段是左侧/上方移动平台，说明
+> `goal_x=1700` 这个横向目标不成立。已把脚底接触扩展到橙色移动平台，并给
+> 档案增加 `--goal-support`：到达任意“新支撑面”（允许向左/向上）即成功，
+> 不再以 wx 为唯一目标。从 1611 出发用该目标搜 180 s **未找到新支撑面**
+> （best_support=-1）；当前动作集/档案无法从该锚点接到橙色移动平台。下一步
+> 优先人工 1-3 慢速示范或校准平台接触/动作机制，不能把 1611 当已接通。
+
+> **2026-11-08 协议/教师层更新**：`send_bits` 默认不再在 `expect_frame_id`
+> 失败后偷偷发送旧动作，stale 必须重观察/重推理；`play_local.py` 新增
+> `--strict`、`ack_p50/p99_ms`、`stale_sent`。MPC 探测后的暂停改用
+> `KernelClient.last_probe_frame` 解除，实测 600 帧从 220 帧停滞恢复为
+> `processed=600, mpc_resumes=12`。评测新增固定 seed 的独立扰动集与 Wilson
+> 区间；`scripts/audit_policy_labels.py` 实测旧增广标签在 7 个失败 case
+> 只有 3/7 仍能清关（随机 24 例 16/24）。`scripts/relabel_recovery.py` 改为
+> 教师从学生偏离态求解并回放验证后才写标签；1-1 第 50 帧偏离态 `beam=64`
+> 388 s 找到清关解，`beam=32` 在 x≈2007 全灭，`--fingerprint dynamic` 同预算
+> 未改变该结论。
+>
+> 首轮教师重标注 7 例：5 例回放验证通过（378~497 s/例），2 例搜索自称清关
+> 但回放卡在旗杆前，按难例保存。单条恢复轨迹重训后实时基线仍 2046 帧清关，
+> 修好第 50 帧 `0x80`，但新增第 1000 帧 `0x40` 失败；legacy 17/24、
+> seed11 44/64，说明单条轨迹不足以在独立扰动集上净提升。
+>
+> 聚合 5 条完整轨迹（99.83%）与 6 条截断轨迹（99.94%）都没通过闭环验收：
+> 前者卡在 x≈434，后者基线清关但 legacy 14/24；512→256 容量版本 99.71%
+> 在 x=839 掉命。恢复轨迹必须覆盖到重新进入可靠走廊，且训练误差要压到
+> 闭环可接受的水平。
+>
+> 专家 + 2 条完整轨迹（5086 样本）训练准确率 99.98%（仅 1 个训练错误）
+> 仍卡在 x≈434。关键帧错误比全局准确率更致命；下一步应按闭环失败状态
+> 做难例挖掘/加权，而不是只增加数据或容量。
+>
+> 验收问题修复：动态指纹的 `dy` 改为节点独立保存（旧实现 `y_prev` 已更新，
+> 升降相位恒 0，旧 dynamic 结论作废；修复后 dynamic beam=32 教师回放验证
+> 通过（197.7 s、1995 帧、end_x=3266、生命 2→2），legacy 同 beam 在 ~225 s
+> 到 x≈2007 全灭）；教师先判掉命再判清关，同帧
+> 清关+掉命返回失败；重标注缓存绑定学生 SHA256/ROM/关卡/搜索配置，并在
+> worker 内比对查询态 RAM 哈希；campaign 接入 stale/strict 契约（1-1 严格
+> 实测 2067 帧、stale=0）；`solve_level --level 1-2` 不再拒绝缺 goal_x，
+> 改走 marker-only；起点契约已贯通：1-2 先回放 1-1 路线并等待 marker=2
+> （实测 prefix_frames=2622、root marker=2），route/replay 支持
+> `prefix_segments`；正确起点下 beam 64/step 2 在 10 min 到 **x≈2675~2677**，
+> 旧 2321/2331 是错误起点记录；仍未清关。25 min、beam 128、step 1、
+> down 动作、等待宏与 frontier resume 都在 x≈2674、y≈30~74 的高平台/旗杆顶
+> 停住；截图确认已到末端出口，但触发不了清关。失败时会写
+> `*_frontier.json`（本次 1550 帧/end_x=2677），`--resume-frontier` 可继续。
+> 1-2 末尾需要 down/down+right；level.actions 已加 `0x04/0x84`，
+> relabel 教师也读取同一 actions。末段 local probe：x=2674、y=55/92，
+> A-only 跳到 y=30、screen x 最大 115；右/down/jump/running 均不触发 marker=3。
+>
+> 资源效率修复：`--max-minutes` 改为命令绝对预算（含起点准备），宏候选/
+> 宏段内部检查 deadline；入口默认 BLAS 1 线程；`compare_eval` 缓存单模型
+> 结果；训练候选使用 baseline 覆盖 + dynamic 数据的固定预算对照。
+>
+> 纯视觉原型：60×64 帧堆叠 MLP 训练 99.27%、闭环卡 x≈722；120×128 训练
+> 98.34%、在 x≈898 掉命；RAM 教师从 x=722 恢复 2193 帧/end_x=3267，合并
+> 训练准确率 88.89%、仍在 x≈898 掉命。纯视觉首版未通关，需帧差/更高容量/
+> 加权 DAgger。
+>
+> 视觉数据契约 v2：单轨迹堆帧、真实 pre_frames/pre_actions、block-mean、
+> 动作历史、sample_weight 与逐类 recall。v2 专家 98.48%，闭环 x≈306 掉命；
+> 旧 v1 预处理不同不可直接比较。死亡观察器改为生命减少（2→3 不再判死）；
+> 普通 beam 扩展也逐帧检查 deadline；评测缓存加入共享代码/模拟器版本。
+>
+> v2 恢复查询：backoff=30 教师 25.5 s search_failed；backoff=120 在 600 s
+> deadline 到 end_x=3267 但未验证通过；1200 s 更长搜索中止，加权 DAgger
+> 尚无有效 v2 轨迹。v2 + class-weight 0.5 稀有 recall 提升，但闭环仍 x≈306
+> 掉命。
+>
+> 恢复数据补充 `query` 首帧标记；训练去重会保留查询点身份。新增
+> `scripts/compare_eval.py` 做同一 suite 的成对修复/回归，新封存留出集
+> `data/eval/smb_1-1_sealed_seed20261109.json`。
+>
+> 新恢复数据候选未晋级：`dynamic`（专家 + dynamic 轨迹）默认起点 2046 帧
+> 严格清关，但 legacy 17/24（+1/−1）、sealed **40/64**（+0/−8）；
+> `recovery`（专家 + legacy 轨迹）默认 2046 帧清关，sealed **45/64**
+> （+1/−4）；`dynamic+1000` 默认 2046 帧清关，但 legacy 14/24（+0/−3）、
+> sealed **37/64**（+0/−11）；保留基线 24000/100 iter 预算再加入 dynamic 的
+> `aug_dynamic` 为 legacy 16/24、sealed 46/64（训练准确率 99.57%）；aug 基线
+> sealed **48/64**。教师单查询有效，学生仍未稳定吸收。
+
+> **2026-11-09 视觉推理契约修复（本轮）**：`LocalPolicy` 之前只接受
+> 2048/2056 维 RAM，`play_vision.py`/`collect_vision_recovery.py` 构造的
+> 15360/15365 维画面特征全部被拒，纯视觉入口实际不可运行。现在由模型元数据
+> 决定输入契约（`frame_hw`/`stack`，可选动作 one-hot 段），并新增 `arch=cnn`
+> 的 numpy 卷积前向。5 个现有视觉权重全部可加载：旧 15360 模型按
+> `uses_action_history=False` 构造特征，`v2(_cw)` 按 15365 构造，未再出现
+> “不支持的模型输入维度”。`tests/test_local_policy.py` 20 passed。
+>
+> 60 Hz 内核实测（1-1，`play_vision.py`，stale/skipped=0）：v1/v1.20/v2/v2_cw
+> 分别在 x≈314/314/306/306 掉命；dagger 在 x≈434 永久卡住（画面不动但持续
+> 输出 right+B）。推理 p99 2.4~7.4 ms，ack p99 ≈16.2 ms。用同一份示范训练的
+> 小型 CNN（numpy 前向 3.3 ms）也在 x≈434 卡住；冻结历史增广 314 掉命、
+> 混入恢复轨迹 316 掉命，均不如基线。说明瓶颈是示范状态覆盖，不是模型容量
+> 或推理预算。
+>
+> 新增 `scripts/eval_vision_policy.py`（并行离线闭环，训练期快速迭代）、
+> `scripts/train_vision_cnn.py`（torch 训练、numpy npz 部署，含
+> `--stack-freeze-p` 冻结历史增广）、`scripts/ingest_fm2_demo.py`
+> （FCEUX FM2 人工示范 → F/y 纯视觉数据）。FM2 导入用 1-1 路线合成回放验证：
+> 2046 帧 `F`/`y` 与 `smb_1-1_vision_v2.npz` 逐元素一致。
+>
+> 视觉卡死诊断：卡住时帧间差≈0、背景水平位移=0；按“位移为 0 且按住右键”
+> 触发跳跃技能能把最远 x 从 434 推到 680，但后续坑位仍缺示范。结论与
+> `docs/fc-visual-edge-strategy-2026-11-09.md` 一致：先补“等待/解卡/落点”
+> 的现场示范与纠错数据，再谈 1-3 平台与 32 关扩展。
+
 ---
 
 ## 1. 结论

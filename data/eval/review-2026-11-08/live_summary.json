@@ -1,0 +1,16 @@
+[
+  {
+    "model": "aug",
+    "exit": 0,
+    "seconds": 39.28,
+    "stdout": "{\"level_clear\":true,\"life_lost\":false,\"frames\":2067,\"game_frames\":2067,\"end_x\":3266,\"max_x\":3266,\"lives_start\":2,\"lives_final\":2,\"level_id_end\":1,\"infer_p50_ms\":0.174,\"infer_p99_ms\":0.675,\"ack_p50_ms\":14.335,\"ack_p99_ms\":15.927,\"stale\":0,\"stale_sent\":0,\"protocol_violation\":false,\"skipped\":0,\"sync\":\"plan\",\"strict\":true,\"model\":\"models/fc_smb_local_policy_aug.npz\"}\n",
+    "stderr": ""
+  },
+  {
+    "model": "recovery_all",
+    "exit": 1,
+    "seconds": 11.16,
+    "stdout": "{\"level_clear\":false,\"life_lost\":true,\"frames\":365,\"game_frames\":365,\"end_x\":300,\"max_x\":300,\"lives_start\":2,\"lives_final\":1,\"level_id_end\":0,\"infer_p50_ms\":0.563,\"infer_p99_ms\":0.858,\"ack_p50_ms\":13.489,\"ack_p99_ms\":16.109,\"stale\":0,\"stale_sent\":0,\"protocol_violation\":false,\"skipped\":0,\"sync\":\"plan\",\"strict\":true,\"model\":\"models/fc_smb_local_policy_recovery_all.npz\"}\n",
+    "stderr": ""
+  }
+]

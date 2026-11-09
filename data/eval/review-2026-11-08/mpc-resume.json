@@ -1,0 +1,21 @@
+{
+  "mpc_calls": 3,
+  "mpc_resumes": 3,
+  "checks": [
+    {
+      "probe_frame": 273,
+      "next_frame": 274,
+      "advanced": true
+    },
+    {
+      "probe_frame": 275,
+      "next_frame": 276,
+      "advanced": true
+    },
+    {
+      "probe_frame": 277,
+      "next_frame": 278,
+      "advanced": true
+    }
+  ]
+}

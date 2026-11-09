@@ -12,6 +12,7 @@ models/*.pt
 models/*.onnx
 models/*.safetensors
 models/*.gguf
+models/*.npz
 models/*_openvino_model/
 models/*.xml
 models/*.bin
@@ -27,6 +28,7 @@ data/roms_fixed/
 
 # 运行产物
 runs/
+data/local_policy/
 data/yolo/
 data/yolo4/
 data/yolo11/

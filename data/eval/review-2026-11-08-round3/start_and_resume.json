@@ -1,0 +1,73 @@
+{
+  "method": "real CLI initialization and frontier resume; intercepted search before expansion; full replay on real emulator",
+  "roots": [
+    {
+      "marker": 2,
+      "x": 40,
+      "y": 176,
+      "lives": 2,
+      "world_x": 40,
+      "ram_sha256": "06cb67721b26c1ef33070cf7f8e5e207bec763ef54a9c6921e509ad575471f21",
+      "goal_x": -1,
+      "target_level": 3,
+      "actions": [
+        0,
+        128,
+        130,
+        129,
+        131,
+        64,
+        66,
+        4,
+        132
+      ],
+      "remaining_search_s_at_entry": 0.9992489579999528,
+      "frontier": null,
+      "prepare_wall_s": 1.7554025080025895,
+      "stderr": "solve: \u5173\u5361 1-2 \u6ca1\u914d\u7f6e goal_x\uff0c\u6539\u7528 marker-only \u641c\u7d22\nsolve: start marker=2 x=40 y=176 lives=2 prefix_frames=2622\n"
+    },
+    {
+      "marker": 2,
+      "x": 113,
+      "y": 55,
+      "lives": 2,
+      "world_x": 2674,
+      "ram_sha256": "ad3cb9ea226b1775eae31e2fb9eb710bfbfa5c83b99fea32e7ce1ccb44e7ac2f",
+      "goal_x": -1,
+      "target_level": 3,
+      "actions": [
+        0,
+        128,
+        130,
+        129,
+        131,
+        64,
+        66,
+        4,
+        132
+      ],
+      "remaining_search_s_at_entry": 0.99921577999703,
+      "frontier": "/tmp/f12_frontier_base.json",
+      "prepare_wall_s": 2.9050004730015644,
+      "stderr": "solve: \u5173\u5361 1-2 \u6ca1\u914d\u7f6e goal_x\uff0c\u6539\u7528 marker-only \u641c\u7d22\nsolve: start marker=2 x=40 y=176 lives=2 prefix_frames=2622\nsolve: resume frontier frames=1550 end_x=2677\n"
+    }
+  ],
+  "frontier_replay": {
+    "wall_s": 2.923265989000356,
+    "report": {
+      "level_clear": false,
+      "life_lost": false,
+      "frames": 1550,
+      "end_x": 2677,
+      "max_x": 2677,
+      "level_id_end": 2
+    },
+    "final_xy": [
+      113,
+      55
+    ],
+    "marker": 2,
+    "ram_sha256": "ad3cb9ea226b1775eae31e2fb9eb710bfbfa5c83b99fea32e7ce1ccb44e7ac2f",
+    "matches_resumed_cli_root": true
+  }
+}

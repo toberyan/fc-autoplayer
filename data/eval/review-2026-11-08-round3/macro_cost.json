@@ -1,0 +1,7 @@
+{
+  "old_candidates": 60,
+  "new_candidates": 240,
+  "old_planned_frames": 4440,
+  "new_planned_frames": 28560,
+  "worst_case_planned_frame_ratio": 6.4324324324324325
+}

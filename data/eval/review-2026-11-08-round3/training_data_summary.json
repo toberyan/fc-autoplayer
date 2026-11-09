@@ -1,0 +1,62 @@
+{
+  "datasets": [
+    {
+      "name": "smb_1-1_expert",
+      "n": 2046,
+      "query_count": 0,
+      "keys": [
+        "X",
+        "y",
+        "diag"
+      ],
+      "bytes": 268170,
+      "label_counts": {
+        "0": 14,
+        "64": 16,
+        "66": 4,
+        "130": 1518,
+        "131": 494
+      }
+    },
+    {
+      "name": "smb_1-1_recovery_50_80_dynamic",
+      "n": 1995,
+      "query_count": 1,
+      "keys": [
+        "X",
+        "y",
+        "diag",
+        "recovery_frames",
+        "end_x",
+        "query"
+      ],
+      "bytes": 269870,
+      "label_counts": {
+        "0": 7,
+        "130": 1434,
+        "131": 554
+      }
+    },
+    {
+      "name": "smb_1-1_recovery_1000_40",
+      "n": 1087,
+      "query_count": 1,
+      "keys": [
+        "X",
+        "y",
+        "diag",
+        "query"
+      ],
+      "bytes": 100646,
+      "label_counts": {
+        "0": 1,
+        "130": 1002,
+        "131": 84
+      }
+    }
+  ],
+  "combined_unique_rows": 5128,
+  "conflicting_duplicate_labels": 0,
+  "query_count_after_or_dedupe": 2,
+  "conflicts_first5": []
+}

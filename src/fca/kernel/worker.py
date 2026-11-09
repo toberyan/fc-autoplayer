@@ -67,11 +67,11 @@ def _death_reason(
     """命中返回 'life' | 'fell' | 'respawn'，否返回 ''。判据顺序 life -> fell -> respawn。
 
     三条硬事实（任一命中即判死）：
-      L1 生命值 $075A 与 probe 开始时不同；
+      L1 生命值 $075A 比 probe 开始时**减少**（奖励生命 2→3 不是死亡）；
       L2 y >= FALL_Y 连续 >= FALL_STREAK 帧，或相邻两帧 y 出现 uint8 回绕式骤降；
       L3 此前越过 RESPAWN_MAX_X、当前 x <= RESPAWN_X 且合成滚动量为 0（回到关卡起点）。
     """
-    if use_lives and int(lives) != int(initial_lives):
+    if use_lives and int(lives) < int(initial_lives):
         return "life"
     if int(y) >= FALL_Y and int(fall_streak) >= FALL_STREAK:
         return "fell"

@@ -1,0 +1,27 @@
+{
+  "test_command": ".venv/bin/python -m pytest -q --ignore=tests/test_accel.py",
+  "test_result": "206 passed in 45.44s",
+  "game": "supermario",
+  "rom_md5": "9c1f8d9b87bcc769b252639bbe4c171a",
+  "new_perturbation_seed": 20261108,
+  "new_cases": 64,
+  "models": {
+    "aug": {
+      "path": "models/fc_smb_local_policy_aug.npz",
+      "sha256": "c359bcc6cf16d93188d7a62b0d05331850a57e0607beaa6ec50b460d0a1acff3"
+    },
+    "recovery": {
+      "path": "models/fc_smb_local_policy_recovery.npz",
+      "sha256": "18469e0c2132d3e4ec173c12c60c0a3d63446a1aa84fab9a7fe22295899acf52"
+    },
+    "recovery_all": {
+      "path": "models/fc_smb_local_policy_recovery_all.npz",
+      "sha256": "f9e858a099748a0c705e726707e4b3f68a3a2e2b6717010cde0b1fc8e2b4a274"
+    },
+    "recovery_heads": {
+      "path": "models/fc_smb_local_policy_recovery_heads.npz",
+      "sha256": "5c1b33d5600a3b13d540bfa27ae6a1ca1d47db9ebf9d7f585f5a111eac195c99"
+    }
+  },
+  "note": "No implementation or model weights modified during this review."
+}

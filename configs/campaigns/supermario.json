@@ -1,0 +1,11 @@
+{
+  "game": "supermario",
+  "levels": [
+    {
+      "id": "1-1",
+      "model": "models/fc_smb_local_policy_aug.npz",
+      "target_level": 1,
+      "start_marker": 0
+    }
+  ]
+}

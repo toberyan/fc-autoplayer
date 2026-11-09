@@ -1,0 +1,28 @@
+{
+  "method": "actual 1-2 worker initialization and query; intercepted teacher call before search",
+  "level_actions": [
+    0,
+    128,
+    130,
+    129,
+    131,
+    64,
+    66,
+    4,
+    132
+  ],
+  "teacher_explicit_actions": null,
+  "effective_teacher_actions": [
+    0,
+    128,
+    130,
+    129,
+    131,
+    64,
+    66
+  ],
+  "missing_level_actions": [
+    4,
+    132
+  ]
+}

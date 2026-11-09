@@ -1,0 +1,57 @@
+{
+  "baseline": "models/fc_smb_local_policy_aug.npz",
+  "candidate": "models/fc_smb_local_policy_aug_dynamic.npz",
+  "suite": "data/eval/smb_1-1_legacy24.json",
+  "baseline_summary": "SUMMARY 17/24 clear (exact=2) wilson95=[0.508,0.851]",
+  "candidate_summary": "SUMMARY 16/24 clear (exact=14) wilson95=[0.467,0.820]",
+  "paired": {
+    "base_pass": 17,
+    "cand_pass": 16,
+    "total": 24,
+    "fixed": [],
+    "regressed": [
+      [
+        50,
+        129,
+        1
+      ]
+    ],
+    "both_fail": [
+      [
+        50,
+        0,
+        1
+      ],
+      [
+        50,
+        64,
+        1
+      ],
+      [
+        50,
+        128,
+        1
+      ],
+      [
+        300,
+        0,
+        1
+      ],
+      [
+        300,
+        64,
+        1
+      ],
+      [
+        300,
+        128,
+        1
+      ],
+      [
+        300,
+        129,
+        1
+      ]
+    ]
+  }
+}

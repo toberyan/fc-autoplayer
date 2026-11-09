@@ -1,0 +1,296 @@
+[
+  {
+    "model": "fc_smb_vision_policy.npz",
+    "mode": "offline accelerated student rollout, no teacher search",
+    "reason": "stall60",
+    "frames": 357,
+    "max_x": 723,
+    "end_diag": [
+      110,
+      176,
+      100,
+      2,
+      2,
+      0,
+      0
+    ],
+    "first_action_difference_on_matching_expert_prefix": {
+      "index_zero_based": 92,
+      "expert": 130,
+      "student": 131,
+      "world_x": 212,
+      "diag": [
+        112,
+        140,
+        100,
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    "first_frame_difference_from_expert": 249,
+    "elapsed_s": 3.714979584001412,
+    "trace_tail": [
+      {
+        "t": 349,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 350,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 351,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 352,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 353,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 354,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 355,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 356,
+        "action": 130,
+        "world_x": 722,
+        "diag": [
+          110,
+          176,
+          100,
+          2,
+          2,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "model": "fc_smb_vision_policy_dagger.npz",
+    "mode": "offline accelerated student rollout, no teacher search",
+    "reason": "stall60",
+    "frames": 477,
+    "max_x": 898,
+    "end_diag": [
+      113,
+      176,
+      17,
+      3,
+      2,
+      0,
+      0
+    ],
+    "first_action_difference_on_matching_expert_prefix": {
+      "index_zero_based": 58,
+      "expert": 131,
+      "student": 130,
+      "world_x": 127,
+      "diag": [
+        99,
+        171,
+        28,
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    "first_frame_difference_from_expert": 62,
+    "elapsed_s": 1.4866389379967586,
+    "trace_tail": [
+      {
+        "t": 469,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 470,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 471,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 472,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 473,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 474,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 475,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "t": 476,
+        "action": 130,
+        "world_x": 898,
+        "diag": [
+          113,
+          176,
+          17,
+          3,
+          2,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

@@ -76,7 +76,12 @@ class KernelClient:
         self._tmpdir = Path(tempfile.mkdtemp(prefix="fca-kernel-"))
         self._sock_path = self._tmpdir / "kernel.sock"
         self._shm_name = f"fca_{os.getpid()}_{uuid.uuid4().hex[:8]}"
-        self._shm = shared_memory.SharedMemory(create=True, size=SHM_SIZE, name=self._shm_name)
+        try:
+            self._shm = shared_memory.SharedMemory(
+                create=True, size=SHM_SIZE, name=self._shm_name, track=False)
+        except TypeError:      # Python 3.12 没有 track 参数
+            self._shm = shared_memory.SharedMemory(
+                create=True, size=SHM_SIZE, name=self._shm_name)
         self._buf = self._shm.buf
         self._last_frame_id = -1
         self._last_packet: FramePacket | None = None
@@ -232,6 +237,17 @@ class KernelClient:
     # ---------- 公共 API ----------
     def send(self, bits: int, ttl: int = 6, macro: str = "") -> None:
         self._send_raw({"bits": int(bits) & 0xFF, "ttl": int(ttl), "macro": macro})
+
+    def resume(self, expect_frame_id: int, timeout: float = 0.5) -> dict | None:
+        """解除 probe/search 留下的暂停：空 plan 绑定当前帧后恢复推进。
+
+        ``probe`` 在内核侧把 ``paused`` 置真，只有下一条合法 ``plan``（或 quit）
+        才会解除。若主控只用 ``send`` 送键，内核会一直停住——这是“探测后停滞”
+        的根因。``expect_frame_id`` 用观察到的帧号；帧已推进时 plan ack 会报错，
+        调用方按“内核已在跑”处理即可。
+        """
+        return self.plan([], expect_frame_id=int(expect_frame_id),
+                         timeout=timeout)
 
     def latest_frame(self, timeout: float = 2.0, new_only: bool = True) -> FramePacket:
         deadline = time.time() + timeout
@@ -425,6 +441,11 @@ class KernelClient:
             if pkt.frame_id >= target:
                 return pkt
         raise TimeoutError(f"等待 {n} 帧超时，最后帧 {self._last_frame_id}")
+
+    @property
+    def shm_name(self) -> str:
+        """共享内存段名；独立 viewer 进程可 attach 读帧。"""
+        return self._shm_name
 
     @property
     def stats(self) -> dict:

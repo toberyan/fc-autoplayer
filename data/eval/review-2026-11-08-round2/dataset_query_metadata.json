@@ -1,0 +1,17 @@
+{
+  "dynamic_dataset_keys": [
+    "X",
+    "y",
+    "diag",
+    "recovery_frames",
+    "end_x"
+  ],
+  "query_field_present": false,
+  "first_teacher_action": 130,
+  "model_query_predictions": {
+    "aug": 130,
+    "recovery": 130,
+    "recovery_all": 130,
+    "recovery_heads": 130
+  }
+}

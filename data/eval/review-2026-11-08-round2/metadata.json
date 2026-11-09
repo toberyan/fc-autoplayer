@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-08",
+  "python_eval": "3.14.5 (main, May 10 2026, 19:28:16) [Clang 22.1.3 ]",
+  "nes_py_version": "9.0.1",
+  "rom_md5": "9c1f8d9b87bcc769b252639bbe4c171a",
+  "test_command": ".venv/bin/python -m pytest -q --ignore=tests/test_accel.py",
+  "test_result": "216 passed in 45.07s",
+  "test_exclusion": "tests/test_accel.py (hardware acceleration path outside this review)",
+  "git_diff_check": "passed",
+  "model_comparison": {
+    "aug": {
+      "same_weights": true,
+      "sha256": "c359bcc6cf16d93188d7a62b0d05331850a57e0607beaa6ec50b460d0a1acff3"
+    },
+    "recovery": {
+      "same_weights": true,
+      "sha256": "18469e0c2132d3e4ec173c12c60c0a3d63446a1aa84fab9a7fe22295899acf52"
+    },
+    "recovery_all": {
+      "same_weights": true,
+      "sha256": "f9e858a099748a0c705e726707e4b3f68a3a2e2b6717010cde0b1fc8e2b4a274"
+    },
+    "recovery_heads": {
+      "same_weights": true,
+      "sha256": "5c1b33d5600a3b13d540bfa27ae6a1ca1d47db9ebf9d7f585f5a111eac195c99"
+    }
+  },
+  "code_sha256": {
+    "src/fca/search.py": "0e6ad4bb83bff604c80e636ddc5a488ec2c1a1e70acf82959719558dbdd37b8e",
+    "src/fca/teacher.py": "1512a6bbf1e8c8dc5cfd1dc8c328a82ba5528ea3b0afc414e6e765cbc41017c2",
+    "src/fca/live.py": "318da9731ff4de2b5c9b0469dbc95b0f21d805fa5f99b5c777bc97ab800070d2",
+    "scripts/solve_level.py": "cf2a341e57a207b0d426e3c646358b3ce937b2c3f584ded60e0ffffae7e48d2d",
+    "scripts/relabel_recovery.py": "001fb16ff15a28013d2ab6471cfffe8a4618e232b3a3e709e82281fbb77e8d0f",
+    "scripts/train_local_policy.py": "98dc0f4cd3fdb53f85512041f4d77a9af0acac6a77718ab67688c5e35613ccc0",
+    "scripts/play_campaign.py": "632d336db1bd4f47f9bc7bcffb031f75e7111f57f8297107654377de60b71782",
+    "scripts/eval_local_policy.py": "44453e8ca0661253cb7254a96707feae69ae2e9f8fb0336afc550c45495d6ffa"
+  },
+  "method_notes": [
+    "Cache test uses actual emulator/student rollout and worker cache handling; teacher is mocked to avoid redundant search.",
+    "Stale rejection test uses actual kernel/boot and an injected SEND_STALE result.",
+    "1-2 root probe uses actual CLI boot; intercepts search entry before expansion.",
+    "Fresh dynamic search ran concurrently with some emulator/closed-loop checks; wall-clock time is not a controlled speed comparison."
+  ],
+  "scope": "Analysis and validation only; implementation, training datasets and model weights unchanged."
+}

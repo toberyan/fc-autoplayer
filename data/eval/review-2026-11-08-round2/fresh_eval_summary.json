@@ -1,0 +1,56 @@
+{
+  "aug": {
+    "command": [
+      "/home/toberyan/workspace/fc-autoplayer/.venv314/bin/python",
+      "scripts/eval_local_policy.py",
+      "--quick",
+      "--workers",
+      "4",
+      "--model",
+      "models/fc_smb_local_policy_aug.npz"
+    ],
+    "exit_code": 1,
+    "summary": [
+      "SUMMARY 17/24 clear (exact=2) wilson95=[0.508,0.851]",
+      "REGION early 1/8",
+      "REGION mid 8/8",
+      "REGION late 8/8"
+    ]
+  },
+  "recovery": {
+    "command": [
+      "/home/toberyan/workspace/fc-autoplayer/.venv314/bin/python",
+      "scripts/eval_local_policy.py",
+      "--quick",
+      "--workers",
+      "4",
+      "--model",
+      "models/fc_smb_local_policy_recovery.npz"
+    ],
+    "exit_code": 1,
+    "summary": [
+      "SUMMARY 17/24 clear (exact=13) wilson95=[0.508,0.851]",
+      "REGION early 2/8",
+      "REGION mid 7/8",
+      "REGION late 8/8"
+    ]
+  },
+  "recovery_all": {
+    "command": [
+      "/home/toberyan/workspace/fc-autoplayer/.venv314/bin/python",
+      "scripts/eval_local_policy.py",
+      "--quick",
+      "--workers",
+      "4",
+      "--model",
+      "models/fc_smb_local_policy_recovery_all.npz"
+    ],
+    "exit_code": 1,
+    "summary": [
+      "SUMMARY 0/24 clear (exact=0) wilson95=[0.000,0.138]",
+      "REGION early 0/8",
+      "REGION mid 0/8",
+      "REGION late 0/8"
+    ]
+  }
+}

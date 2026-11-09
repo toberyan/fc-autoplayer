@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-08",
+  "test_result": "220 passed in 45.02s",
+  "test_command": ".venv/bin/python -m pytest -q --ignore=tests/test_accel.py",
+  "test_excluded": "hardware acceleration test file",
+  "git_diff_check": "passed",
+  "rom_md5": "9c1f8d9b87bcc769b252639bbe4c171a",
+  "code_sha256": {
+    "src/fca/search.py": "cac4f1a82928f925a431a983d9f4d5a9e2d746755e0313cdf7d733244d10ea44",
+    "src/fca/teacher.py": "89615068e9dcdf64c81a813cd0c815581036c60f8e5056093071859e37b52b9c",
+    "src/fca/live.py": "318da9731ff4de2b5c9b0469dbc95b0f21d805fa5f99b5c777bc97ab800070d2",
+    "src/fca/route.py": "cbe13771a662c7278b4b41c2514887467de52696e1139bbd00196cb6c3aa3564",
+    "src/fca/replay.py": "e2d16e76f39464f56c462bb3c7641cb37a168ab778507df8bbd15fcc46efa642",
+    "scripts/solve_level.py": "f50145b33c34efd29b0345e2fe50bb7060309d7ca8f133f17f9f54bbaffa9d67",
+    "scripts/relabel_recovery.py": "e64d7f9dda7f7bdc4a5715732280355f403adf11d223a418ace442741b534e39",
+    "scripts/train_local_policy.py": "ea8d9995c66f7ba292fa5d4baf853a1465590db5378f76ad90202c848289a75b",
+    "scripts/play_local.py": "0b9916b85d656529b68b6a11f56a4168f91d39f90ef922ea75a4ab54418cdc42",
+    "scripts/play_campaign.py": "632d336db1bd4f47f9bc7bcffb031f75e7111f57f8297107654377de60b71782",
+    "scripts/compare_eval.py": "19de8ff7eafc88b1bdff4602d9b7142e1aa5de6b66aa3f9a38fda703197459ad",
+    "scripts/eval_local_policy.py": "44453e8ca0661253cb7254a96707feae69ae2e9f8fb0336afc550c45495d6ffa",
+    "scripts/collect_local_policy.py": "6362c9f0af2409c786d5c53604b56b3c1852e651827196c0b9bdcff904cd4a98",
+    "configs/games.toml": "450e7c5f8c04ef6b8f5e3c18c9862fca8ad7b9aea539f3c3d284fc900372d015"
+  },
+  "model_sha256": {
+    "models/fc_smb_local_policy.npz": "84a404ee5da8662209829326afe85123438b5621fcab2e11f5e06dd1a425e6e7",
+    "models/fc_smb_local_policy_aug.npz": "c359bcc6cf16d93188d7a62b0d05331850a57e0607beaa6ec50b460d0a1acff3",
+    "models/fc_smb_local_policy_dynamic.npz": "a668fbfd3cc67298e7de750b34ecba0d9cc9029097ae27a8c544c41bf0dc8b0e",
+    "models/fc_smb_local_policy_dynamic_1000.npz": "4b30c5779c22f1cc02c7605a84bea20d0d3c48a93ad137bab297b971fa4a6a45",
+    "models/fc_smb_local_policy_recovery.npz": "18469e0c2132d3e4ec173c12c60c0a3d63446a1aa84fab9a7fe22295899acf52",
+    "models/fc_smb_local_policy_recovery_all.npz": "f9e858a099748a0c705e726707e4b3f68a3a2e2b6717010cde0b1fc8e2b4a274",
+    "models/fc_smb_local_policy_recovery_heads.npz": "5c1b33d5600a3b13d540bfa27ae6a1ca1d47db9ebf9d7f585f5a111eac195c99",
+    "models/fc_smb_local_policy_recovery_heads512.npz": "3d82020b1f3aa21496275d8ccb091c4690e7858033dc75326805b192bf4abc37"
+  },
+  "scope": "Analysis, bounded validation, runtime microbenchmarks only; no implementation changes, model training or long 1-2 search performed.",
+  "disk_allocated_bytes": {
+    ".venv": 4227604480,
+    ".venv314": 75087872,
+    "models": 84197376,
+    "data": 46923776
+  },
+  "resource_notes": [
+    "resource.getrusage RUSAGE_CHILDREN reports CPU time of completed child processes and max RSS of a single child; no aggregate peak RAM or power measurement.",
+    "Inference timing is warmed, 250 calls per subprocess, 3 alternating runs per thread configuration; not a full-session energy measurement.",
+    "1-2 teacher action check uses actual worker initialization and an intercepted teacher call; no expensive search.",
+    "Timeout probes use FakeEnv; virtual time probe explicitly models 1 ms per emulator step and is not real NES wall-time.",
+    "Model default-start verification used core .venv314 for both controller and emulator with BLAS threads fixed to 1."
+  ],
+  "frontier_source": {
+    "original": "/tmp/f12_frontier_base.json",
+    "saved": "source_frontier.json",
+    "sha256": "896257f2e856ebab1daf1ab4c83eecfc0b423831f299c814a05e476cad6c9b10"
+  },
+  "audit_script_note": "Copied scripts use their own artifact directory for outputs; run from repository root. Numeric records are original measurements."
+}

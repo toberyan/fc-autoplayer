@@ -1,0 +1,322 @@
+[
+  {
+    "frame": 63,
+    "frames": 2,
+    "bits": "0x42"
+  },
+  {
+    "frame": 91,
+    "frames": 2,
+    "bits": "0x40"
+  },
+  {
+    "frame": 132,
+    "frames": 1,
+    "bits": "0x80"
+  },
+  {
+    "frame": 156,
+    "frames": 3,
+    "bits": "0x80"
+  },
+  {
+    "frame": 196,
+    "frames": 1,
+    "bits": "0x82"
+  },
+  {
+    "frame": 272,
+    "frames": 12,
+    "bits": "0x82"
+  },
+  {
+    "frame": 280,
+    "frames": 6,
+    "bits": "0x0"
+  },
+  {
+    "frame": 282,
+    "frames": 2,
+    "bits": "0x40"
+  },
+  {
+    "frame": 306,
+    "frames": 12,
+    "bits": "0x42"
+  },
+  {
+    "frame": 388,
+    "frames": 1,
+    "bits": "0x82"
+  },
+  {
+    "frame": 408,
+    "frames": 12,
+    "bits": "0x80"
+  },
+  {
+    "frame": 544,
+    "frames": 1,
+    "bits": "0x82"
+  },
+  {
+    "frame": 548,
+    "frames": 1,
+    "bits": "0x0"
+  },
+  {
+    "frame": 571,
+    "frames": 1,
+    "bits": "0x80"
+  },
+  {
+    "frame": 603,
+    "frames": 1,
+    "bits": "0x40"
+  },
+  {
+    "frame": 617,
+    "frames": 6,
+    "bits": "0x83"
+  },
+  {
+    "frame": 619,
+    "frames": 2,
+    "bits": "0x80"
+  },
+  {
+    "frame": 664,
+    "frames": 1,
+    "bits": "0x83"
+  },
+  {
+    "frame": 680,
+    "frames": 2,
+    "bits": "0x82"
+  },
+  {
+    "frame": 720,
+    "frames": 3,
+    "bits": "0x40"
+  },
+  {
+    "frame": 785,
+    "frames": 2,
+    "bits": "0x83"
+  },
+  {
+    "frame": 828,
+    "frames": 6,
+    "bits": "0x0"
+  },
+  {
+    "frame": 834,
+    "frames": 1,
+    "bits": "0x40"
+  },
+  {
+    "frame": 856,
+    "frames": 6,
+    "bits": "0x42"
+  },
+  {
+    "frame": 859,
+    "frames": 12,
+    "bits": "0x81"
+  },
+  {
+    "frame": 906,
+    "frames": 12,
+    "bits": "0x42"
+  },
+  {
+    "frame": 952,
+    "frames": 12,
+    "bits": "0x42"
+  },
+  {
+    "frame": 962,
+    "frames": 1,
+    "bits": "0x0"
+  },
+  {
+    "frame": 963,
+    "frames": 6,
+    "bits": "0x81"
+  },
+  {
+    "frame": 1054,
+    "frames": 3,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1056,
+    "frames": 12,
+    "bits": "0x83"
+  },
+  {
+    "frame": 1065,
+    "frames": 3,
+    "bits": "0x82"
+  },
+  {
+    "frame": 1129,
+    "frames": 2,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1136,
+    "frames": 2,
+    "bits": "0x82"
+  },
+  {
+    "frame": 1137,
+    "frames": 12,
+    "bits": "0x82"
+  },
+  {
+    "frame": 1148,
+    "frames": 12,
+    "bits": "0x83"
+  },
+  {
+    "frame": 1199,
+    "frames": 6,
+    "bits": "0x81"
+  },
+  {
+    "frame": 1266,
+    "frames": 6,
+    "bits": "0x83"
+  },
+  {
+    "frame": 1283,
+    "frames": 3,
+    "bits": "0x80"
+  },
+  {
+    "frame": 1303,
+    "frames": 6,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1361,
+    "frames": 3,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1412,
+    "frames": 1,
+    "bits": "0x83"
+  },
+  {
+    "frame": 1413,
+    "frames": 3,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1486,
+    "frames": 6,
+    "bits": "0x80"
+  },
+  {
+    "frame": 1535,
+    "frames": 1,
+    "bits": "0x80"
+  },
+  {
+    "frame": 1562,
+    "frames": 12,
+    "bits": "0x81"
+  },
+  {
+    "frame": 1599,
+    "frames": 3,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1610,
+    "frames": 6,
+    "bits": "0x42"
+  },
+  {
+    "frame": 1633,
+    "frames": 1,
+    "bits": "0x81"
+  },
+  {
+    "frame": 1651,
+    "frames": 1,
+    "bits": "0x83"
+  },
+  {
+    "frame": 1670,
+    "frames": 1,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1756,
+    "frames": 1,
+    "bits": "0x0"
+  },
+  {
+    "frame": 1774,
+    "frames": 2,
+    "bits": "0x42"
+  },
+  {
+    "frame": 1780,
+    "frames": 6,
+    "bits": "0x80"
+  },
+  {
+    "frame": 1787,
+    "frames": 6,
+    "bits": "0x82"
+  },
+  {
+    "frame": 1789,
+    "frames": 2,
+    "bits": "0x80"
+  },
+  {
+    "frame": 1790,
+    "frames": 12,
+    "bits": "0x82"
+  },
+  {
+    "frame": 1799,
+    "frames": 2,
+    "bits": "0x40"
+  },
+  {
+    "frame": 1848,
+    "frames": 2,
+    "bits": "0x83"
+  },
+  {
+    "frame": 1860,
+    "frames": 1,
+    "bits": "0x40"
+  },
+  {
+    "frame": 1861,
+    "frames": 12,
+    "bits": "0x81"
+  },
+  {
+    "frame": 1869,
+    "frames": 12,
+    "bits": "0x42"
+  },
+  {
+    "frame": 1892,
+    "frames": 6,
+    "bits": "0x40"
+  },
+  {
+    "frame": 1893,
+    "frames": 3,
+    "bits": "0x0"
+  }
+]

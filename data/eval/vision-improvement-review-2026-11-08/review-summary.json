@@ -1,0 +1,69 @@
+{
+  "proposed_cnn": [
+    {
+      "frame_hw": [
+        60,
+        64
+      ],
+      "conv_output_shapes": [
+        [
+          16,
+          28,
+          30
+        ],
+        [
+          32,
+          13,
+          14
+        ],
+        [
+          32,
+          6,
+          6
+        ]
+      ],
+      "dense_image_features": 1152,
+      "previous_action_bits": 8,
+      "action_classes_for_estimate": 6,
+      "params": 164886,
+      "weights_mib_float32": 0.6289901733398438,
+      "MACs_per_forward": 2663680,
+      "status": "design arithmetic only; no trained CNN or runtime benchmark"
+    },
+    {
+      "frame_hw": [
+        120,
+        128
+      ],
+      "conv_output_shapes": [
+        [
+          16,
+          58,
+          62
+        ],
+        [
+          32,
+          28,
+          30
+        ],
+        [
+          32,
+          13,
+          14
+        ]
+      ],
+      "dense_image_features": 5824,
+      "previous_action_bits": 8,
+      "action_classes_for_estimate": 6,
+      "params": 762902,
+      "weights_mib_float32": 2.9102401733398438,
+      "MACs_per_forward": 12048896,
+      "status": "design arithmetic only; no trained CNN or runtime benchmark"
+    }
+  ],
+  "verification": {
+    "command": ".venv/bin/python -m pytest -q --ignore=tests/test_accel.py",
+    "result": "229 passed in 44.81s"
+  },
+  "scope": "Read-only implementation audit, offline rollout and synthetic contract checks; no production code changes, new training or teacher search"
+}

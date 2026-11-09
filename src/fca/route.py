@@ -26,6 +26,12 @@ ROUTE_KEYS = (
     "end_x", "level_clear", "lives_start", "lives_final", "created_at",
 )
 
+# 可选字段：跨关路线前面的前置 route（例如 1-2 路线先回放 1-1）。
+# 不放进 ROUTE_KEYS，保持已有 11 键契约与旧 route 兼容。
+ROUTE_OPTIONAL_KEYS = (
+    "prefix_segments", "prefix_frames", "start_marker", "start_x", "start_y",
+)
+
 # iNES 头固定 16 字节；header[7] 的 bit2 = 有 trainer（再跳 512 字节）
 INES_HEADER_BYTES = 16
 INES_TRAINER_BYTES = 512
@@ -55,6 +61,20 @@ def segments_frames(segments) -> int:
     return sum(int(s[1]) for s in segments)
 
 
+def trim_segments(segments, max_frames: int) -> list[list[int]]:
+    """保留前 ``max_frames`` 帧（按段截断），用于从死亡前沿回退到可恢复状态。"""
+    left = max(0, int(max_frames))
+    out: list[list[int]] = []
+    for bits, count in segments:
+        if left <= 0:
+            break
+        take = min(int(count), left)
+        if take > 0:
+            out.append([int(bits), take])
+            left -= take
+    return out
+
+
 def level_marker_matches(marker: int, target: int, start: int) -> bool:
     """关卡号是否命中 target（**唯一**清关判定口径）。
 
@@ -80,7 +100,7 @@ def validate_route(d: dict) -> dict:
         raise RouteError(f"route 必须是 JSON 对象，得到 {type(d).__name__}")
     keys = set(d)
     missing = [k for k in ROUTE_KEYS if k not in keys]
-    extra = sorted(keys - set(ROUTE_KEYS))
+    extra = sorted(keys - set(ROUTE_KEYS) - set(ROUTE_OPTIONAL_KEYS))
     if missing or extra:
         raise RouteError(f"route 键不符：缺 {missing}，多 {extra}")
     for key in ("game", "level", "rom_md5", "created_at"):
@@ -112,6 +132,31 @@ def validate_route(d: dict) -> dict:
         raise RouteError(
             f"segments 总帧数 {total} != total_frames {d['total_frames']}"
         )
+    prefix = d.get("prefix_segments")
+    if prefix is not None:
+        if not isinstance(prefix, list):
+            raise RouteError("prefix_segments 必须是列表")
+        for i, seg in enumerate(prefix):
+            if not isinstance(seg, (list, tuple)) or len(seg) != 2:
+                raise RouteError(f"prefix_segments[{i}] 必须是 [bits, frames]")
+            bits, frames = seg
+            for v in (bits, frames):
+                if not isinstance(v, int) or isinstance(v, bool):
+                    raise RouteError(f"prefix_segments[{i}] 必须是整数对")
+            if not 0 <= bits <= 0xFF or frames < 1:
+                raise RouteError(f"prefix_segments[{i}] 越界：{seg!r}")
+        if "prefix_frames" in d:
+            ptotal = segments_frames(prefix)
+            if ptotal != int(d["prefix_frames"]):
+                raise RouteError(
+                    f"prefix_segments 总帧数 {ptotal} != prefix_frames "
+                    f"{d['prefix_frames']}"
+                )
+    for key in ("start_marker", "start_x", "start_y", "prefix_frames"):
+        if key in d:
+            v = d[key]
+            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+                raise RouteError(f"{key} 必须是非负整数，得到 {v!r}")
     return d
 
 
@@ -127,6 +172,8 @@ def load_route(path: str | os.PathLike) -> dict:
         raise RouteError(f"route 文件无法解析：{p}：{exc}") from exc
     out = validate_route(d)
     out["segments"] = [[int(b), int(n)] for b, n in out["segments"]]
+    if "prefix_segments" in out:
+        out["prefix_segments"] = [[int(b), int(n)] for b, n in out["prefix_segments"]]
     return out
 
 
@@ -134,6 +181,11 @@ def save_route(path: str | os.PathLike, route: dict) -> dict:
     """按 ROUTE_KEYS 的固定顺序写 route（父目录自动建），返回写入的内容。"""
     d = {k: route[k] for k in ROUTE_KEYS}
     d["segments"] = [[int(b), int(n)] for b, n in d["segments"]]
+    for key in ROUTE_OPTIONAL_KEYS:
+        if key in route:
+            d[key] = route[key]
+    if "prefix_segments" in d:
+        d["prefix_segments"] = [[int(b), int(n)] for b, n in d["prefix_segments"]]
     validate_route(d)
     p = Path(os.path.expanduser(str(path)))
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -173,13 +225,22 @@ def load_level_entry(
         lid = str(item.get("id", item.get("level", "")))
         if lid != str(level_id):
             continue
+        expected = int(item.get("expected_level", -1))
         return {
             "id": lid,
             "level": str(item.get("level", lid)),
             "goal_x": int(item["goal_x"]) if item.get("goal_x") is not None else None,
             "level_addr": int(item.get("level_addr", raw.get("level_addr", -1))),
-            "expected_level": int(item.get("expected_level", -1)),
+            "expected_level": expected,
             "target_level": int(item.get("target_level", raw.get("target_level", -1))),
+            "prefix": item.get("prefix"),
+            "start_marker": int(item.get("start_marker", expected)),
+            "start_x": (None if item.get("start_x") is None
+                        else int(item["start_x"])),
+            "start_y": (None if item.get("start_y") is None
+                        else int(item["start_y"])),
+            "actions": item.get("actions"),
+            "death_mode": str(item.get("death_mode", raw.get("death_mode", "y"))),
         }
     raise RouteError(f"{game} 没有关卡 id={level_id!r}；可用："
                      f"{[str(i.get('id', i.get('level', ''))) for i in levels if isinstance(i, dict)]}")

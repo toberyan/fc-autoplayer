@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/home/toberyan/workspace/fc-autoplayer/.venv314/bin/python",
+    "scripts/compare_eval.py",
+    "--baseline",
+    "models/fc_smb_local_policy_aug.npz",
+    "--candidate",
+    "models/fc_smb_local_policy_dynamic.npz",
+    "--suite",
+    "data/eval/smb_1-1_sealed_seed20261109.json",
+    "--workers",
+    "4",
+    "--out",
+    "/tmp/fca-review3-20261108-m82qmxj5/compare_dynamic.json"
+  ],
+  "exit_code": 1,
+  "wall_s": 117.3004629299976,
+  "child_cpu_user_s": 454.37756,
+  "child_cpu_system_s": 0.209578,
+  "max_single_child_rss_kib": 43032,
+  "note": "CPU covers completed child process tree; RSS is largest single child, not aggregate memory."
+}

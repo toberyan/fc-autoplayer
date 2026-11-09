@@ -136,14 +136,30 @@ def replay_route(
             f"configs/games.toml 里 {route['game']}/{route['level']} 没有 target_level"
         )
 
+    # 可选前置 route：例如 1-2 路线先回放 1-1，再等待到 1-2 可操作。
+    prefix = route.get("prefix_segments") or []
+    for seg in prefix:
+        bits = int(seg[0]) & 0xFF
+        for _ in range(int(seg[1])):
+            env.step(bits)
+
     rv = env.ram_values(addrs)
     start_marker = _marker(rv[5], rv[6])
     lives_start = int(rv[4])
     route_lives_start = int(route["lives_start"])
     if lives_start != route_lives_start:
         raise RouteError(
-            f"boot 后生命 {lives_start} != route lives_start {route_lives_start}"
+            f"起点后生命 {lives_start} != route lives_start {route_lives_start}"
         )
+    if "start_marker" in route and start_marker != int(route["start_marker"]):
+        raise RouteError(
+            f"起点 marker={start_marker} != route start_marker "
+            f"{route['start_marker']}"
+        )
+    if "start_x" in route and int(rv[0]) != int(route["start_x"]):
+        raise RouteError(f"起点 x={int(rv[0])} != route start_x {route['start_x']}")
+    if "start_y" in route and int(rv[1]) != int(route["start_y"]):
+        raise RouteError(f"起点 y={int(rv[1])} != route start_y {route['start_y']}")
 
     frame_id = 0
     max_x = 0

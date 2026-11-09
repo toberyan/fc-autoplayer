@@ -1,0 +1,55 @@
+{
+  "method": "real student rollout + real worker cache handling; mocked teacher to avoid redundant searches",
+  "automatic_tag_changed": true,
+  "checks": [
+    {
+      "case": "initial_miss",
+      "cached": false,
+      "expected_cached": false,
+      "teacher_calls": 1,
+      "query_sha": "df38457625717f1e",
+      "passed": true
+    },
+    {
+      "case": "same_identity_and_budget_reuses_failure",
+      "cached": true,
+      "expected_cached": true,
+      "teacher_calls": 1,
+      "query_sha": "df38457625717f1e",
+      "passed": true
+    },
+    {
+      "case": "changed_query_hash_invalidates",
+      "cached": false,
+      "expected_cached": false,
+      "teacher_calls": 2,
+      "query_sha": "df38457625717f1e",
+      "passed": true
+    },
+    {
+      "case": "larger_budget_retries_failure",
+      "cached": false,
+      "expected_cached": false,
+      "teacher_calls": 3,
+      "query_sha": "df38457625717f1e",
+      "passed": true
+    },
+    {
+      "case": "retry_failures_retries",
+      "cached": false,
+      "expected_cached": false,
+      "teacher_calls": 4,
+      "query_sha": "df38457625717f1e",
+      "passed": true
+    },
+    {
+      "case": "changed_student_invalidates",
+      "cached": false,
+      "expected_cached": false,
+      "teacher_calls": 5,
+      "query_sha": "df38457625717f1e",
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

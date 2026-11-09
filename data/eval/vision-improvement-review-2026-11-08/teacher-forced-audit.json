@@ -1,0 +1,475 @@
+[
+  {
+    "model": "fc_smb_vision_policy.npz",
+    "n": 2046,
+    "teacher_forced_accuracy": 0.9926686217008798,
+    "error_n": 15,
+    "class_recall": {
+      "0": {
+        "n": 14,
+        "correct": 12,
+        "recall": 0.8571428571428571
+      },
+      "64": {
+        "n": 16,
+        "correct": 16,
+        "recall": 1.0
+      },
+      "66": {
+        "n": 4,
+        "correct": 4,
+        "recall": 1.0
+      },
+      "130": {
+        "n": 1518,
+        "correct": 1505,
+        "recall": 0.9914361001317523
+      },
+      "131": {
+        "n": 494,
+        "correct": 494,
+        "recall": 1.0
+      }
+    },
+    "first_errors": [
+      {
+        "index": 92,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 244,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 312,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 449,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 678,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 679,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1064,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1065,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1066,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1067,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1068,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1127,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 1275,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 2044,
+        "expected": 0,
+        "predicted": 130
+      },
+      {
+        "index": 2045,
+        "expected": 0,
+        "predicted": 130
+      }
+    ],
+    "query": [],
+    "separate_trajectory_scores": {
+      "smb_1-1_vision.npz": {
+        "accuracy_as_trained_concatenated_history": 0.9926686217008798,
+        "frames": 2046
+      }
+    }
+  },
+  {
+    "model": "fc_smb_vision_policy120.npz",
+    "n": 2046,
+    "teacher_forced_accuracy": 0.9833822091886608,
+    "error_n": 34,
+    "class_recall": {
+      "0": {
+        "n": 14,
+        "correct": 4,
+        "recall": 0.2857142857142857
+      },
+      "64": {
+        "n": 16,
+        "correct": 16,
+        "recall": 1.0
+      },
+      "66": {
+        "n": 4,
+        "correct": 3,
+        "recall": 0.75
+      },
+      "130": {
+        "n": 1518,
+        "correct": 1497,
+        "recall": 0.9861660079051383
+      },
+      "131": {
+        "n": 494,
+        "correct": 492,
+        "recall": 0.9959514170040485
+      }
+    },
+    "first_errors": [
+      {
+        "index": 92,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 253,
+        "expected": 66,
+        "predicted": 130
+      },
+      {
+        "index": 310,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 312,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 313,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 314,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 315,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 316,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 317,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 318,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 319,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 366,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 367,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 448,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 449,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 464,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 465,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 466,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 467,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 527,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 578,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 579,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 580,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 581,
+        "expected": 0,
+        "predicted": 131
+      },
+      {
+        "index": 678,
+        "expected": 130,
+        "predicted": 131
+      }
+    ],
+    "query": [],
+    "separate_trajectory_scores": {
+      "smb_1-1_vision120.npz": {
+        "accuracy_as_trained_concatenated_history": 0.9833822091886608,
+        "frames": 2046
+      }
+    }
+  },
+  {
+    "model": "fc_smb_vision_policy_dagger.npz",
+    "n": 4239,
+    "teacher_forced_accuracy": 0.8888888888888888,
+    "error_n": 471,
+    "class_recall": {
+      "0": {
+        "n": 27,
+        "correct": 0,
+        "recall": 0.0
+      },
+      "64": {
+        "n": 16,
+        "correct": 0,
+        "recall": 0.0
+      },
+      "66": {
+        "n": 48,
+        "correct": 0,
+        "recall": 0.0
+      },
+      "128": {
+        "n": 4,
+        "correct": 0,
+        "recall": 0.0
+      },
+      "130": {
+        "n": 3166,
+        "correct": 3086,
+        "recall": 0.9747315224257739
+      },
+      "131": {
+        "n": 978,
+        "correct": 682,
+        "recall": 0.6973415132924335
+      }
+    },
+    "first_errors": [
+      {
+        "index": 58,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 64,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 104,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 105,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 128,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 129,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 175,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 218,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 219,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 244,
+        "expected": 130,
+        "predicted": 131
+      },
+      {
+        "index": 252,
+        "expected": 66,
+        "predicted": 130
+      },
+      {
+        "index": 253,
+        "expected": 66,
+        "predicted": 130
+      },
+      {
+        "index": 258,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 273,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 274,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 275,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 350,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 351,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 352,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 353,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 354,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 356,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 357,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 358,
+        "expected": 131,
+        "predicted": 130
+      },
+      {
+        "index": 360,
+        "expected": 131,
+        "predicted": 130
+      }
+    ],
+    "query": [
+      {
+        "index": 2046,
+        "actual_training_history_indices": [
+          2043,
+          2044,
+          2045,
+          2046
+        ],
+        "expected": 131,
+        "predicted_with_training_history": 130,
+        "predicted_with_repeated_query_frame": 131
+      }
+    ],
+    "separate_trajectory_scores": {
+      "smb_1-1_vision.npz": {
+        "accuracy_as_trained_concatenated_history": 0.9032258064516129,
+        "frames": 2046
+      },
+      "smb_1-1_vision_recovery.npz": {
+        "accuracy_as_trained_concatenated_history": 0.8755129958960328,
+        "frames": 2193
+      }
+    }
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "part": "data/local_policy/smb_1-1_recovery_50_80_parts/f00050_b80_k01.npz",
+    "case": [
+      50,
+      1,
+      128
+    ],
+    "query_ram_match": true,
+    "trajectory_ram_first_mismatch": null,
+    "clear": true,
+    "life_lost": false,
+    "executed": 1953,
+    "saved_samples": 1953
+  },
+  {
+    "part": "data/local_policy/smb_1-1_recovery_fail6_parts/f00050_b40_k01.npz",
+    "case": [
+      50,
+      1,
+      64
+    ],
+    "query_ram_match": true,
+    "trajectory_ram_first_mismatch": null,
+    "clear": true,
+    "life_lost": false,
+    "executed": 2016,
+    "saved_samples": 2016
+  },
+  {
+    "part": "data/local_policy/smb_1-1_recovery_fail6_parts/f00300_b00_k01.npz",
+    "case": [
+      300,
+      1,
+      0
+    ],
+    "query_ram_match": true,
+    "trajectory_ram_first_mismatch": null,
+    "clear": true,
+    "life_lost": false,
+    "executed": 1766,
+    "saved_samples": 1766
+  },
+  {
+    "part": "data/local_policy/smb_1-1_recovery_fail6_parts/f00300_b40_k01.npz",
+    "case": [
+      300,
+      1,
+      64
+    ],
+    "query_ram_match": true,
+    "trajectory_ram_first_mismatch": null,
+    "clear": true,
+    "life_lost": false,
+    "executed": 1808,
+    "saved_samples": 1808
+  },
+  {
+    "part": "data/local_policy/smb_1-1_recovery_fail6_parts/f00300_b80_k01.npz",
+    "case": [
+      300,
+      1,
+      128
+    ],
+    "query_ram_match": true,
+    "trajectory_ram_first_mismatch": null,
+    "clear": true,
+    "life_lost": false,
+    "executed": 1745,
+    "saved_samples": 1745
+  }
+]

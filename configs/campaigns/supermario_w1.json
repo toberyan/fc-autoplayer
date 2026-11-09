@@ -1,0 +1,21 @@
+{
+  "game": "supermario",
+  "levels": [
+    {
+      "id": "1-1",
+      "model": "models/fc_smb_local_policy_bootalign.npz",
+      "target_level": 1,
+      "start_marker": 0,
+      "start_x": 40,
+      "start_y": 176
+    },
+    {
+      "id": "1-2",
+      "model": "models/fc_smb_local_policy_1-2.npz",
+      "target_level": 3,
+      "start_marker": 2,
+      "start_x": 40,
+      "start_y": 176
+    }
+  ]
+}

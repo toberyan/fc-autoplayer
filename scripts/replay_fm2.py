@@ -9,39 +9,11 @@ import argparse
 import time
 from pathlib import Path
 
-from fca.act.buttons import Button, pack
 from fca.config import load_profile
 from fca.kernel.client import KernelClient
 from fca.perceive.oam import OamPerception
 
-_FM2_BITS = {
-    "R": Button.RIGHT,
-    "L": Button.LEFT,
-    "D": Button.DOWN,
-    "U": Button.UP,
-    "T": Button.START,
-    "S": Button.SELECT,
-    "B": Button.B,
-    "A": Button.A,
-}
-
-
-def parse_fm2(path: str | Path) -> list[int]:
-    out: list[int] = []
-    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.startswith("|"):
-            continue
-        parts = line.split("|")
-        if len(parts) < 3:
-            continue
-        buttons = parts[2]
-        bits = 0
-        for i, ch in enumerate(buttons[:8]):
-            if ch != "." and ch in _FM2_BITS:
-                bits |= int(_FM2_BITS[ch])
-        out.append(bits)
-    return out
-
+from fca.fm2 import parse_fm2  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()

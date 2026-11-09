@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-08",
+  "scope": "analysis_only; no gameplay code or weights changed",
+  "real_rom_clear_claim": false,
+  "oam_correct_layout_x_probe": {
+    "a": [
+      120,
+      90,
+      0,
+      100
+    ],
+    "b": [
+      120,
+      90,
+      0,
+      140
+    ],
+    "decoded_a": [
+      [
+        120,
+        90,
+        0,
+        100
+      ]
+    ],
+    "phase_a": [
+      [
+        30,
+        22,
+        0
+      ]
+    ],
+    "phase_b": [
+      [
+        30,
+        22,
+        0
+      ]
+    ],
+    "collides": true
+  },
+  "teacher_y_wrap_fake_env": {
+    "ok": false,
+    "reason": "rollout_death",
+    "error": "fell",
+    "frames": 4,
+    "lives_final": 2
+  },
+  "teacher_reward_then_death_fake_env": {
+    "lives_sequence": [
+      2,
+      3,
+      2,
+      2
+    ],
+    "ok": true,
+    "reason": "clear",
+    "lives_start": 2,
+    "lives_final": 2
+  },
+  "action_history_scaling_code_audit": {
+    "training_one": 0.00392156862745098,
+    "inference_one": 1,
+    "ratio": 255,
+    "method": "static code audit plus numeric demonstration; no model trained"
+  },
+  "focused_existing_tests": {
+    "command": "PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_platform_phase.py tests/test_teacher.py tests/test_search_level.py tests/test_local_policy.py tests/test_relabel_cache.py tests/test_life_monitor.py",
+    "passed": 48
+  },
+  "source_sha256": {
+    "src/fca/platform_phase.py": "93de00dd51eaf3ba0be61ada0d762fb2ad86a1e5ebf031eafb3e616676eee391",
+    "src/fca/teacher.py": "89615068e9dcdf64c81a813cd0c815581036c60f8e5056093071859e37b52b9c",
+    "src/fca/search.py": "9c111244c2fb33954d4654cc3694d75ce2861c7a3bea7da4b62f337caa7a0279",
+    "scripts/archive_search.py": "3a66e7521833a10926dceb2fd49ae2ed3e9f2e687b51fabeedac32b24a5b6943",
+    "scripts/train_local_policy.py": "f4dcf74137814f75c32d35ee69c5c89cd417ec3473512fe0719d7eb154da6789",
+    "src/fca/decide/local_model.py": "c622d25a76d3b4c574ca12d2a4f77ab67734ce551035c04451b43147468ca710",
+    "scripts/eval_local_policy.py": "4ad438aea0688d9f4781458b495f811c7e0e6733e22e7a1ceba40850fd491fb0",
+    "scripts/relabel_recovery.py": "7baacc75890b751b20e5ffda3010cd5062fbe90087ee62848b5cf973c71c1386"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/home/toberyan/workspace/fc-autoplayer/.venv314/bin/python",
+    "scripts/play_local.py",
+    "--model",
+    "models/fc_smb_local_policy_dynamic.npz",
+    "--strict",
+    "--max-frames",
+    "2200",
+    "--quiet"
+  ],
+  "exit_code": 0,
+  "wall_s": 38.967484051998326,
+  "child_cpu_user_s": 6.331625,
+  "child_cpu_system_s": 0.183696,
+  "max_single_child_rss_kib": 43944,
+  "note": "Core .venv314 launches both controller and emulator; no visual renderer. RSS is maximum single child."
+}

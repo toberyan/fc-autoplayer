@@ -1,0 +1,27 @@
+{
+  "method": "real kernel/boot + injected SEND_STALE on first policy submission",
+  "exit_code": 1,
+  "result": {
+    "campaign_clear": false,
+    "life_lost": false,
+    "frames": 0,
+    "end_x": 0,
+    "max_x": 0,
+    "lives_start": 2,
+    "lives_final": 2,
+    "stale": 1,
+    "stale_sent": 0,
+    "skipped": 0,
+    "protocol_violation": true,
+    "strict": true,
+    "levels": [
+      {
+        "id": "1-1",
+        "clear": false,
+        "frames": 0,
+        "end_x": 0,
+        "max_x": 0
+      }
+    ]
+  }
+}

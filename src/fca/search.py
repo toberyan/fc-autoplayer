@@ -431,10 +431,10 @@ class _LevelNode:
     """整关 beam 的一个节点：只带自己的快照 + 判死/评分需要的跨帧携带量。"""
 
     __slots__ = ("snap", "link", "depth", "world", "pmax", "smax", "y", "y_prev",
-                 "fall", "on_ground", "lives", "clear", "delta")
+                 "fall", "on_ground", "lives", "clear", "delta", "dy")
 
     def __init__(self, snap, link, depth, world, pmax, smax, y, y_prev, fall,
-                 on_ground, lives, clear=False, delta=0) -> None:
+                 on_ground, lives, clear=False, delta=0, dy=0) -> None:
         self.snap = snap
         self.link = link
         self.depth = depth
@@ -448,6 +448,9 @@ class _LevelNode:
         self.lives = lives
         self.clear = clear
         self.delta = delta
+        # 最后一帧的真实 y 差（y - y_prev）；y_prev 本身要留给下一层判死，
+        # 不能在节点里同时承担“上一帧 y”和“上一帧的上一帧 y”两个语义。
+        self.dy = int(dy)
 
     @property
     def alive(self) -> bool:
@@ -513,6 +516,35 @@ def _fp_phase(n: _LevelNode) -> tuple:
     return (_phase(n), (n.pmax - n.world) // 24, n.y // 8)
 
 
+def _dy_sign(n: _LevelNode) -> int:
+    """最后一帧的垂直方向：+1 下落 / 0 平台 / -1 上升（y 向下为正）。"""
+    dy = int(n.dy)
+    return 0 if dy == 0 else (1 if dy > 0 else -1)
+
+
+def _fp_front_dynamic(n: _LevelNode) -> tuple:
+    """动态前沿指纹：在 legacy 三维上补水平速度与垂直相位。
+
+    legacy 只按 ``world//4, y//8, on_ground`` 合并：同一格子里“全速助跑”和
+    “刚被墙挡住”会互相覆盖，跳坑所需的动量状态可能在去重阶段就消失。
+    这里把本层位移 ``delta``（速度代理）和上升/下降分开保留。
+    """
+    return (n.world // 4, n.y // 8, bool(n.on_ground), int(n.delta),
+            _dy_sign(n), n.link.bits if n.link else 0x00)
+
+
+def _fp_phase_dynamic(n: _LevelNode) -> tuple:
+    """动态相位指纹：退距/高度之外再保留速度与垂直方向。"""
+    return (_phase(n), (n.pmax - n.world) // 24, n.y // 8,
+            int(n.delta), _dy_sign(n))
+
+
+_FINGERPRINTS = {
+    "legacy": (_fp_front, _fp_phase),
+    "dynamic": (_fp_front_dynamic, _fp_phase_dynamic),
+}
+
+
 def _key_front(n: _LevelNode) -> tuple:
     """前沿池排序：路径最远 → 当前最靠前 → 本层跑得最快 → 位置更高 → 动作偏好。"""
     return (-n.pmax, -n.world, -n.delta, n.y, _act_rank(n))
@@ -534,7 +566,8 @@ def _dedupe(nodes: list[_LevelNode], fp) -> list[_LevelNode]:
     return out
 
 
-def _select_level(kids: list[_LevelNode], beam: int, stall: int) -> list[_LevelNode]:
+def _select_level(kids: list[_LevelNode], beam: int, stall: int,
+                  fp_front=_fp_front, fp_phase=_fp_phase) -> list[_LevelNode]:
     """双池选择（设计 §3 D3）：前沿池保推进 + 相位池保“退后助跑”谱系。
 
     * 池 A（``beam - k_run`` 槽）：按 ``(-pmax, -world, y, bits)``，指纹
@@ -547,7 +580,7 @@ def _select_level(kids: list[_LevelNode], beam: int, stall: int) -> list[_LevelN
     x=435 卡 150 层的实测反例），这是本函数存在的唯一理由。
     """
     ranked = sorted(kids, key=_key_front)
-    uniq_a = _dedupe(ranked, _fp_front)
+    uniq_a = _dedupe(ranked, fp_front)
     k_run = beam // 8
     if stall >= 8:
         k_run = beam // 2
@@ -559,7 +592,7 @@ def _select_level(kids: list[_LevelNode], beam: int, stall: int) -> list[_LevelN
 
     if k_run > 0:
         rest = [n for n in ranked if id(n) not in chosen]
-        uniq_b = _dedupe(rest, _fp_phase)
+        uniq_b = _dedupe(rest, fp_phase)
         for n in sorted(uniq_b, key=_key_phase):
             if len(picked) >= beam:
                 break
@@ -581,9 +614,12 @@ class _Ctx:
     """一次整关搜索的共享常量（避免把十几个参数一路传下去）。"""
 
     __slots__ = ("env", "addrs", "step", "goal_x", "target_level", "start_marker",
-                 "tail_beam")
+                 "tail_beam", "fp_front", "fp_phase", "deadline", "timed_out",
+                 "death_mode")
 
-    def __init__(self, env, addrs, step, goal_x, target_level, start_marker, tail_beam):
+    def __init__(self, env, addrs, step, goal_x, target_level, start_marker, tail_beam,
+                 fp_front=_fp_front, fp_phase=_fp_phase, deadline=None,
+                 death_mode="y"):
         self.env = env
         self.addrs = addrs
         self.step = step
@@ -591,6 +627,11 @@ class _Ctx:
         self.target_level = target_level
         self.start_marker = start_marker
         self.tail_beam = tail_beam
+        self.fp_front = fp_front
+        self.fp_phase = fp_phase
+        self.deadline = deadline
+        self.timed_out = False
+        self.death_mode = death_mode
 
 
 def _expand_level(node: _LevelNode, bits: int, frames: int, ctx: _Ctx) -> _LevelNode:
@@ -613,31 +654,56 @@ def _expand_level(node: _LevelNode, bits: int, frames: int, ctx: _Ctx) -> _Level
     goal_x = ctx.goal_x
     target = ctx.target_level
     start_marker = ctx.start_marker
-    respawn_floor = goal_x - 20
+    respawn_floor = goal_x - 20 if goal_x >= 0 else 10**9
     depth = node.depth
     clear = False
+    death_seen = False
+    lives_prev = node.lives
+    last_dy = int(node.dy)
     for k in range(1, frames + 1):
+        if ctx.deadline is not None and time.monotonic() > ctx.deadline:
+            ctx.timed_out = True
+            break
         _obs, _reward, terminated, truncated, _info = env.step(bits)
         rv = env.ram_values(addrs)
         x = int(rv[0])
         y = int(rv[1])
         scroll = int(rv[2]) + 256 * int(rv[3])
         lives = int(rv[4])
+        # 逐帧锁存生命下降；2→3 不是死亡，3→2 是。任何短宏内加命再掉命
+        # 都不能因为末帧生命等于父节点而被漏掉。
+        if lives < lives_prev:
+            death_seen = True
+        lives_prev = lives
         world = x + scroll
         if world > pmax:
             pmax = world
         if x > smax:
             smax = x
         depth = node.depth + k
-        if level_marker_matches(_marker_of(rv[5], rv[6]), target, start_marker):
+        # 真实逐帧 dy；节点里的 y_prev 要留给下一层判死，不能复用它算方向。
+        cur_dy = 0 if y_prev is None else int(y) - int(y_prev)
+        last_dy = cur_dy
+        # 同一帧“清关标记变化 + 掉命”不能算成功：先要求生命没减少。
+        if (not death_seen
+                and level_marker_matches(_marker_of(rv[5], rv[6]), target,
+                                         start_marker)):
             clear = True
             break
         fall = fall + 1 if y >= FALL_Y else 0
         on_ground = y_prev is not None and y == y_prev and y < FALL_Y
-        reason = _death_reason(
-            x=x, y=y, y_prev=y_prev, world_scroll=scroll, max_x=smax,
-            lives=lives, initial_lives=node.lives, use_lives=True, fall_streak=fall,
-        )
+        if death_seen:
+            reason = "life"
+        elif ctx.death_mode == "lives":
+            # 移动平台可把 y 带过 240 再回卷，y 阈值会误杀真实存活状态；
+            # 该模式只以生命减少/环境终止判死。
+            reason = ""
+        else:
+            reason = _death_reason(
+                x=x, y=y, y_prev=y_prev, world_scroll=scroll, max_x=smax,
+                lives=lives, initial_lives=node.lives, use_lives=True,
+                fall_streak=fall,
+            )
         if reason == "respawn" and pmax >= respawn_floor:
             reason = ""                     # A3：清关后坐标复位不是死亡
         if reason or terminated or truncated:
@@ -645,47 +711,68 @@ def _expand_level(node: _LevelNode, bits: int, frames: int, ctx: _Ctx) -> _Level
                 snap=None, link=_Link(node.link, bits, k), depth=depth, world=world,
                 pmax=pmax, smax=smax, y=y, y_prev=y_prev, fall=fall,
                 on_ground=on_ground, lives=lives, clear=False,
-                delta=world - node.world,
+                delta=world - node.world, dy=cur_dy,
             )
         y_prev = y
+    if ctx.timed_out:
+        return _LevelNode(
+            snap=None, link=_Link(node.link, bits, max(0, depth - node.depth)),
+            depth=depth, world=world, pmax=pmax, smax=smax, y=y, y_prev=y_prev,
+            fall=fall, on_ground=on_ground, lives=lives, clear=False,
+            delta=world - node.world, dy=last_dy,
+        )
     snap = env.dump_state()
     done = depth - node.depth           # 清关提前 break 时 < frames
     return _LevelNode(
         snap=snap, link=_Link(node.link, bits, done), depth=depth, world=world,
         pmax=pmax, smax=smax, y=y, y_prev=y_prev, fall=fall, on_ground=on_ground,
-        lives=lives, clear=clear, delta=world - node.world,
+        lives=lives, clear=clear, delta=world - node.world, dy=last_dy,
     )
 
 
 def _play_macro(anchor: _LevelNode, macro, ctx: _Ctx) -> _LevelNode:
-    """从锚点逐段执行一个助跑宏（每段都逐帧判死/查关卡号，与 beam 层同口径）。"""
+    """从锚点逐段执行一个助跑宏（每段都逐帧判死/查关卡号，与 beam 层同口径）。
+
+    每段前检查绝对 deadline：宏网格最坏有 240 个候选，不能在截止后继续
+    枚举整轮。
+    """
     node = anchor
     for bits, frames in macro:
+        if ctx.deadline is not None and time.monotonic() > ctx.deadline:
+            break
         node = _expand_level(node, bits, frames, ctx)
         if node.clear or not node.alive:
             break
     return node
 
 
-def _macro_grid(k_rewind, m_run, j_jump):
-    """助跑宏网格（设计 §3 D3b）：左退 → 右+B 助跑 → A+右+B 起跳 → 松手 6 帧。"""
+def _macro_grid(k_rewind, m_run, j_jump, w_wait=(0, 30, 60, 90)):
+    """助跑宏网格：可选等待 -> 左退 -> 右+B 助跑 -> A+右+B 起跳 -> 松手 6 帧。
+
+    ``w_wait`` 是 1-2 末段/移动平台需要的“等平台/等相位”分支；纯 pmax 排序
+    容易把等待分支饿死，宏注入是让等待真正进入候选。
+    """
     out = []
-    for k in k_rewind:
-        for m in m_run:
-            for j in j_jump:
-                seq = []
-                if k:
-                    seq.append((0x40, int(k)))
-                seq.append((0x82, int(m)))
-                seq.append((0x83, int(j)))
-                seq.append((0x00, 6))
-                out.append(seq)
+    for w in w_wait:
+        for k in k_rewind:
+            for m in m_run:
+                for j in j_jump:
+                    seq = []
+                    if w:
+                        seq.append((0x00, int(w)))
+                    if k:
+                        seq.append((0x40, int(k)))
+                    seq.append((0x82, int(m)))
+                    seq.append((0x83, int(j)))
+                    seq.append((0x00, 6))
+                    out.append(seq)
     return out
 
 
 DEFAULT_K_REWIND = (0, 16, 32, 48, 64)
 DEFAULT_M_RUN = (12, 20, 28)
 DEFAULT_J_JUMP = (10, 14, 18, 22)
+DEFAULT_W_WAIT = (0, 30, 60, 90)
 
 
 def _top_nodes(nodes: list[_LevelNode], k: int = 5) -> list[list]:
@@ -697,7 +784,7 @@ def search_level(
     env,
     snap,
     *,
-    goal_x: int,
+    goal_x: int = -1,
     target_level: int,
     beam: int = 64,
     step: int = 2,
@@ -717,9 +804,15 @@ def search_level(
     on_event=None,
     tail_beam: int = 1,
     macro_max_per_x: int = 2,
-    macro_grid: tuple = (DEFAULT_K_REWIND, DEFAULT_M_RUN, DEFAULT_J_JUMP),
+    macro_grid: tuple = (DEFAULT_K_REWIND, DEFAULT_M_RUN, DEFAULT_J_JUMP,
+                         DEFAULT_W_WAIT),
+    fingerprint: str = "legacy",
+    death_mode: str = "y",
 ) -> LevelResult:
     """整关一次性 beam search：从 gameplay 快照搜到关卡号变化（清关）。
+
+    ``goal_x < 0`` 表示该关没有可信的终点 x：只以关卡号变化判成功，
+    不做 ``pmax >= goal_x`` 门槛，也不在终点区切换贪心尾段。
 
     评分 = 路径上达到的最大 world x（``pmax``，不是末端 x）；并列按“末端更靠前 →
     更高 → 动作号”打破；``alive`` 覆盖全部已走帧（复用 ``_death_reason``）。
@@ -748,12 +841,16 @@ def search_level(
         raise ValueError(f"step 必须 >= 1，得到 {step}")
     if max_frames < step:
         raise ValueError(f"max_frames({max_frames}) 必须 >= step({step})")
-    if goal_x < 0:
-        raise ValueError(f"goal_x 必须 >= 0，得到 {goal_x}")
     if target_level < 0:
         raise ValueError(f"target_level 必须 >= 0，得到 {target_level}")
     if level_addr < 0:
         raise ValueError(f"level_addr 必须 >= 0，得到 {level_addr}")
+    if fingerprint not in _FINGERPRINTS:
+        raise ValueError(f"fingerprint 必须是 {sorted(_FINGERPRINTS)} 之一，"
+                         f"得到 {fingerprint!r}")
+    if death_mode not in ("y", "lives"):
+        raise ValueError(f"death_mode 必须是 'y' 或 'lives'，得到 {death_mode!r}")
+    fp_front, fp_phase = _FINGERPRINTS[fingerprint]
     raw_actions = tuple(int(a) & 0xFF for a in actions)
     if not raw_actions:
         raise ValueError("actions 不能为空")
@@ -768,11 +865,12 @@ def search_level(
     world0 = x0 + int(rv[2]) + 256 * int(rv[3])
     lives_start = int(rv[4])
     start_marker = _marker_of(rv[5], rv[6])
-    ctx = _Ctx(env, addrs, step, goal_x, target_level, start_marker, tail_beam)
+    ctx = _Ctx(env, addrs, step, goal_x, target_level, start_marker, tail_beam,
+               fp_front, fp_phase, deadline, death_mode=death_mode)
 
     root = _LevelNode(snap=snap, link=None, depth=0, world=world0, pmax=world0,
                       smax=x0, y=y0, y_prev=None, fall=0, on_ground=False,
-                      lives=lives_start)
+                      lives=lives_start, dy=0)
     nodes: list[_LevelNode] = [root]
     best = root
     stall = 0
@@ -844,15 +942,21 @@ def search_level(
             return None
         macro_episodes[int(base_x)] = macro_episodes.get(int(base_x), 0) + 1
         for macro in grid:
+            if deadline is not None and time.monotonic() > deadline:
+                return None
             expanded += len(macro)
             node = _play_macro(anchor, macro, ctx)
-            if node.clear and node.pmax >= goal_x:
+            if deadline is not None and time.monotonic() > deadline:
+                return None
+            if node.clear and (goal_x < 0 or node.pmax >= goal_x):
                 return node
             if node.alive and node.pmax > base_x + 8:
                 if on_event is not None:
-                    k_left = macro[0][1] if macro[0][0] == 0x40 else 0
-                    on_event("macro", layer=layers, k=k_left, m=macro[-3][1],
-                             j=macro[-2][1], gain=int(node.pmax - base_x))
+                    k_left = next((f for b, f in macro if b == 0x40), 0)
+                    w_wait = macro[0][1] if macro[0][0] == 0x00 else 0
+                    on_event("macro", layer=layers, k=k_left, w=w_wait,
+                             m=macro[-3][1], j=macro[-2][1],
+                             gain=int(node.pmax - base_x))
                 return node
         if on_event is not None:
             on_event("macro_none", layer=layers, tried=len(grid), stuck_x=int(base_x))
@@ -864,8 +968,9 @@ def search_level(
         if nodes[0].depth >= max_frames:
             return _fail("max_frames", nodes)
 
-        eff_beam = tail_beam if best.pmax >= goal_x else beam
-        if best.pmax >= goal_x and len(nodes) > eff_beam:
+        reached_goal = goal_x >= 0 and best.pmax >= goal_x
+        eff_beam = tail_beam if reached_goal else beam
+        if reached_goal and len(nodes) > eff_beam:
             nodes = nodes[:eff_beam]           # D4：终点区之后切贪心尾段
 
         kids: list[_LevelNode] = []
@@ -873,8 +978,10 @@ def search_level(
             for bits in raw_actions:
                 expanded += 1
                 kid = _expand_level(node, bits, step, ctx)
+                if ctx.timed_out:
+                    return _fail("deadline", nodes)
                 if kid.clear:
-                    if kid.pmax >= goal_x:
+                    if goal_x < 0 or kid.pmax >= goal_x:
                         return _ok(kid)
                     continue                    # 关卡号变了但没到终点区：不可信
                 if kid.alive:
@@ -884,7 +991,7 @@ def search_level(
             got = _try_macro(int(best.pmax), nodes)
             if got is not None:
                 if got.clear:
-                    return _ok(got) if got.pmax >= goal_x else _fail("all_dead", nodes)
+                    return _ok(got) if (goal_x < 0 or got.pmax >= goal_x) else _fail("all_dead", nodes)
                 nodes = [got]
                 best = got
                 hist_best.append(int(got.pmax))
@@ -893,7 +1000,8 @@ def search_level(
                 continue
             return _fail("all_dead", nodes)
 
-        nodes = _select_level(kids, min(eff_beam, len(kids)), stall)
+        nodes = _select_level(kids, min(eff_beam, len(kids)), stall,
+                              ctx.fp_front, ctx.fp_phase)
         prev_best_x = best.pmax
         best = nodes[0]
         hist_best.append(int(best.pmax))

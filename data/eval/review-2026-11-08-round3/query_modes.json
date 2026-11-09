@@ -1,0 +1,57 @@
+{
+  "case": {
+    "frame": 133,
+    "bits": 131,
+    "frames": 3
+  },
+  "queries": {
+    "deviation": {
+      "has_query": true,
+      "reason": "",
+      "diag": [
+        112,
+        97,
+        210,
+        0,
+        2,
+        0,
+        0
+      ],
+      "seconds": 0.3029314740015252,
+      "snapshot_type": "<class 'nes_py._native.NativeStateSnapshot'>",
+      "snapshot_bytes": null
+    },
+    "failure": {
+      "has_query": true,
+      "reason": "timeout_query_3969",
+      "diag": [
+        109,
+        176,
+        69,
+        1,
+        2,
+        0,
+        0
+      ],
+      "seconds": 6.056364439999015,
+      "snapshot_type": "<class 'nes_py._native.NativeStateSnapshot'>",
+      "snapshot_bytes": null
+    },
+    "divergence": {
+      "has_query": true,
+      "reason": "divergence_frame_136",
+      "diag": [
+        112,
+        97,
+        210,
+        0,
+        2,
+        0,
+        0
+      ],
+      "seconds": 0.3355936269981612,
+      "snapshot_type": "<class 'nes_py._native.NativeStateSnapshot'>",
+      "snapshot_bytes": null
+    }
+  }
+}

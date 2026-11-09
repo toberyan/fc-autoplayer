@@ -1,0 +1,18 @@
+[
+  {
+    "macro": false,
+    "budget_wall_s": 0.01,
+    "actual_wall_s": 0.0003286719984316733,
+    "steps": 20,
+    "returned_frames": 20,
+    "clear": false
+  },
+  {
+    "macro": true,
+    "budget_wall_s": 0.01,
+    "actual_wall_s": 0.26087398500021663,
+    "steps": 28561,
+    "returned_frames": 1,
+    "clear": false
+  }
+]

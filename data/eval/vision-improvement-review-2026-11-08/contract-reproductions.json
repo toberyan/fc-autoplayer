@@ -1,0 +1,69 @@
+{
+  "features_unscaled": [
+    [
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      10
+    ],
+    [
+      10,
+      10,
+      10,
+      200
+    ],
+    [
+      10,
+      10,
+      200,
+      200
+    ],
+    [
+      10,
+      200,
+      200,
+      200
+    ]
+  ],
+  "labels": [
+    130,
+    130,
+    130,
+    131,
+    131,
+    131
+  ],
+  "expected_first_recovery_history": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "actual_first_recovery_history": [
+    10,
+    10,
+    10,
+    200
+  ],
+  "query_read_by_trainer": false,
+  "teacher_death_reason_on_reward_2_to_3": "life",
+  "life_dropped_0_to_255": false,
+  "life_dropped_255_to_0": true,
+  "recovery_hardcoded_frame_hw": [
+    60,
+    64
+  ],
+  "high_resolution_recovery_error": "输入形状必须是 (61440,)，得到 (15360,)"
+}

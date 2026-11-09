@@ -1,0 +1,93 @@
+[
+  {
+    "model": "aug",
+    "suite": "legacy",
+    "exit": 1,
+    "seconds": 15.0,
+    "summary": [
+      "SUMMARY 17/24 clear (exact=2) wilson95=[0.508,0.851]",
+      "REGION early 1/8",
+      "REGION mid 8/8",
+      "REGION late 8/8"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/aug_legacy.log"
+  },
+  {
+    "model": "aug",
+    "suite": "holdout",
+    "exit": 1,
+    "seconds": 48.88,
+    "summary": [
+      "SUMMARY 47/64 clear (exact=3) wilson95=[0.615,0.827]",
+      "REGION early 7/19",
+      "REGION mid 23/28",
+      "REGION late 17/17"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/aug_holdout.log"
+  },
+  {
+    "model": "recovery",
+    "suite": "legacy",
+    "exit": 1,
+    "seconds": 14.82,
+    "summary": [
+      "SUMMARY 17/24 clear (exact=13) wilson95=[0.508,0.851]",
+      "REGION early 2/8",
+      "REGION mid 7/8",
+      "REGION late 8/8"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/recovery_legacy.log"
+  },
+  {
+    "model": "recovery",
+    "suite": "holdout",
+    "exit": 1,
+    "seconds": 47.26,
+    "summary": [
+      "SUMMARY 47/64 clear (exact=39) wilson95=[0.615,0.827]",
+      "REGION early 7/19",
+      "REGION mid 23/28",
+      "REGION late 17/17"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/recovery_holdout.log"
+  },
+  {
+    "model": "recovery_all",
+    "suite": "legacy",
+    "exit": 1,
+    "seconds": 24.29,
+    "summary": [
+      "SUMMARY 0/24 clear (exact=0) wilson95=[0.000,0.138]",
+      "REGION early 0/8",
+      "REGION mid 0/8",
+      "REGION late 0/8"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/recovery_all_legacy.log"
+  },
+  {
+    "model": "recovery_all",
+    "suite": "holdout",
+    "exit": 1,
+    "seconds": 73.37,
+    "summary": [
+      "SUMMARY 0/64 clear (exact=0) wilson95=[0.000,0.057]",
+      "REGION early 0/19",
+      "REGION mid 0/28",
+      "REGION late 0/17"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/recovery_all_holdout.log"
+  },
+  {
+    "model": "recovery_heads",
+    "suite": "legacy",
+    "exit": 1,
+    "seconds": 16.73,
+    "summary": [
+      "SUMMARY 14/24 clear (exact=12) wilson95=[0.388,0.755]",
+      "REGION early 1/8",
+      "REGION mid 5/8",
+      "REGION late 8/8"
+    ],
+    "log": "/tmp/fca-review-20261108-cxqehebl/recovery_heads_legacy.log"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "normal_expansion_deadline": {
+    "kind": "deterministic virtual clock, 1 ms per environment step; not NES wall-clock timing",
+    "budget_s": 0.01,
+    "virtual_elapsed_s": 0.4200000000000003,
+    "steps": 420,
+    "clear": false,
+    "step_argument": 60,
+    "actions": 7
+  },
+  "teacher_reward_without_death": {
+    "kind": "synthetic life counter increases 2 to 3, never decreases",
+    "ok": false,
+    "reason": "rollout_death",
+    "error": "life",
+    "lives_start": 2,
+    "lives_final": 3
+  }
+}

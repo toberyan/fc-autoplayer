@@ -1,0 +1,1105 @@
+{
+  "game": "supermario",
+  "frontier": "/tmp/supermario_1-3_frontier.json",
+  "entries": [
+    {
+      "frame": 400,
+      "route": "data/eval/lift-task/entry_400.json",
+      "state": {
+        "x": 113,
+        "y": 100,
+        "scroll": 776,
+        "wx": 889,
+        "marker": 3,
+        "lives": 2
+      },
+      "oam_phase": 1,
+      "oam_sprites": 1,
+      "probe": {
+        "bits": "0x82",
+        "frames": 180,
+        "predicted_frame": 47,
+        "actual_frame": -1,
+        "trace": [
+          {
+            "f": 10,
+            "x": 113,
+            "y": 142,
+            "scroll": 789,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 20,
+            "x": 113,
+            "y": 182,
+            "scroll": 804,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 30,
+            "x": 111,
+            "y": 187,
+            "scroll": 819,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 40,
+            "x": 112,
+            "y": 221,
+            "scroll": 819,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 47,
+            "x": 115,
+            "y": 251,
+            "scroll": 819,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 48,
+            "x": 115,
+            "y": 255,
+            "scroll": 820,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 49,
+            "x": 115,
+            "y": 4,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 50,
+            "x": 116,
+            "y": 8,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 60,
+            "x": 127,
+            "y": 50,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 70,
+            "x": 142,
+            "y": 92,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 80,
+            "x": 157,
+            "y": 134,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 90,
+            "x": 172,
+            "y": 176,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 100,
+            "x": 187,
+            "y": 218,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 107,
+            "x": 197,
+            "y": 248,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 108,
+            "x": 199,
+            "y": 252,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 109,
+            "x": 200,
+            "y": 1,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 110,
+            "x": 202,
+            "y": 5,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 120,
+            "x": 217,
+            "y": 47,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 130,
+            "x": 232,
+            "y": 89,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 140,
+            "x": 239,
+            "y": 131,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 150,
+            "x": 239,
+            "y": 173,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 160,
+            "x": 239,
+            "y": 216,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 168,
+            "x": 239,
+            "y": 249,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 169,
+            "x": 239,
+            "y": 254,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 170,
+            "x": 239,
+            "y": 2,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 180,
+            "x": 239,
+            "y": 44,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          }
+        ]
+      },
+      "death_match": false
+    },
+    {
+      "frame": 420,
+      "route": "data/eval/lift-task/entry_420.json",
+      "state": {
+        "x": 113,
+        "y": 182,
+        "scroll": 804,
+        "wx": 917,
+        "marker": 3,
+        "lives": 2
+      },
+      "oam_phase": 1,
+      "oam_sprites": 1,
+      "probe": {
+        "bits": "0x82",
+        "frames": 180,
+        "predicted_frame": 27,
+        "actual_frame": -1,
+        "trace": [
+          {
+            "f": 10,
+            "x": 111,
+            "y": 187,
+            "scroll": 819,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 20,
+            "x": 112,
+            "y": 221,
+            "scroll": 819,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 27,
+            "x": 115,
+            "y": 251,
+            "scroll": 819,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 28,
+            "x": 115,
+            "y": 255,
+            "scroll": 820,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 29,
+            "x": 115,
+            "y": 4,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 30,
+            "x": 116,
+            "y": 8,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 40,
+            "x": 127,
+            "y": 50,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 50,
+            "x": 142,
+            "y": 92,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 60,
+            "x": 157,
+            "y": 134,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 70,
+            "x": 172,
+            "y": 176,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 80,
+            "x": 187,
+            "y": 218,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 87,
+            "x": 197,
+            "y": 248,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 88,
+            "x": 199,
+            "y": 252,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 89,
+            "x": 200,
+            "y": 1,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 90,
+            "x": 202,
+            "y": 5,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 100,
+            "x": 217,
+            "y": 47,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 110,
+            "x": 232,
+            "y": 89,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 120,
+            "x": 239,
+            "y": 131,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 130,
+            "x": 239,
+            "y": 173,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 140,
+            "x": 239,
+            "y": 216,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 148,
+            "x": 239,
+            "y": 249,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 149,
+            "x": 239,
+            "y": 254,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 150,
+            "x": 239,
+            "y": 2,
+            "scroll": 821,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 160,
+            "x": 239,
+            "y": 44,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 170,
+            "x": 239,
+            "y": 86,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 180,
+            "x": 239,
+            "y": 128,
+            "scroll": 821,
+            "lives": 2,
+            "reason": ""
+          }
+        ]
+      },
+      "death_match": false
+    },
+    {
+      "frame": 440,
+      "route": "data/eval/lift-task/entry_440.json",
+      "state": {
+        "x": 113,
+        "y": 176,
+        "scroll": 844,
+        "wx": 957,
+        "marker": 3,
+        "lives": 2
+      },
+      "oam_phase": 1,
+      "oam_sprites": 1,
+      "probe": {
+        "bits": "0x82",
+        "frames": 180,
+        "predicted_frame": 86,
+        "actual_frame": -1,
+        "trace": [
+          {
+            "f": 10,
+            "x": 113,
+            "y": 176,
+            "scroll": 869,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 20,
+            "x": 113,
+            "y": 176,
+            "scroll": 894,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 30,
+            "x": 113,
+            "y": 176,
+            "scroll": 919,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 40,
+            "x": 113,
+            "y": 176,
+            "scroll": 944,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 50,
+            "x": 113,
+            "y": 176,
+            "scroll": 969,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 60,
+            "x": 113,
+            "y": 176,
+            "scroll": 994,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 70,
+            "x": 113,
+            "y": 185,
+            "scroll": 1019,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 80,
+            "x": 113,
+            "y": 224,
+            "scroll": 1044,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 86,
+            "x": 113,
+            "y": 248,
+            "scroll": 1059,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 87,
+            "x": 113,
+            "y": 252,
+            "scroll": 1061,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 88,
+            "x": 113,
+            "y": 0,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 90,
+            "x": 118,
+            "y": 8,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 100,
+            "x": 143,
+            "y": 48,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 110,
+            "x": 168,
+            "y": 88,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 120,
+            "x": 193,
+            "y": 128,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 130,
+            "x": 218,
+            "y": 168,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 140,
+            "x": 239,
+            "y": 208,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 150,
+            "x": 239,
+            "y": 248,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 151,
+            "x": 239,
+            "y": 252,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 152,
+            "x": 239,
+            "y": 0,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 160,
+            "x": 239,
+            "y": 32,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 170,
+            "x": 239,
+            "y": 72,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 180,
+            "x": 239,
+            "y": 112,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          }
+        ]
+      },
+      "death_match": false
+    },
+    {
+      "frame": 460,
+      "route": "data/eval/lift-task/entry_460.json",
+      "state": {
+        "x": 113,
+        "y": 107,
+        "scroll": 894,
+        "wx": 1007,
+        "marker": 3,
+        "lives": 2
+      },
+      "oam_phase": 1,
+      "oam_sprites": 1,
+      "probe": {
+        "bits": "0x82",
+        "frames": 180,
+        "predicted_frame": 66,
+        "actual_frame": -1,
+        "trace": [
+          {
+            "f": 10,
+            "x": 113,
+            "y": 109,
+            "scroll": 919,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 20,
+            "x": 113,
+            "y": 148,
+            "scroll": 944,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 30,
+            "x": 113,
+            "y": 176,
+            "scroll": 969,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 40,
+            "x": 113,
+            "y": 176,
+            "scroll": 994,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 50,
+            "x": 113,
+            "y": 184,
+            "scroll": 1019,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 60,
+            "x": 113,
+            "y": 224,
+            "scroll": 1044,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 66,
+            "x": 113,
+            "y": 248,
+            "scroll": 1059,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 67,
+            "x": 113,
+            "y": 252,
+            "scroll": 1061,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 68,
+            "x": 113,
+            "y": 0,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 70,
+            "x": 118,
+            "y": 8,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 80,
+            "x": 143,
+            "y": 48,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 90,
+            "x": 168,
+            "y": 88,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 100,
+            "x": 193,
+            "y": 128,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 110,
+            "x": 218,
+            "y": 168,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 120,
+            "x": 239,
+            "y": 208,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 130,
+            "x": 239,
+            "y": 248,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 131,
+            "x": 239,
+            "y": 252,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 132,
+            "x": 239,
+            "y": 0,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 140,
+            "x": 239,
+            "y": 32,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 150,
+            "x": 239,
+            "y": 72,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 160,
+            "x": 239,
+            "y": 112,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 170,
+            "x": 239,
+            "y": 152,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 180,
+            "x": 239,
+            "y": 192,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          }
+        ]
+      },
+      "death_match": false
+    },
+    {
+      "frame": 470,
+      "route": "data/eval/lift-task/entry_470.json",
+      "state": {
+        "x": 113,
+        "y": 94,
+        "scroll": 919,
+        "wx": 1032,
+        "marker": 3,
+        "lives": 2
+      },
+      "oam_phase": 1,
+      "oam_sprites": 1,
+      "probe": {
+        "bits": "0x82",
+        "frames": 180,
+        "predicted_frame": 56,
+        "actual_frame": -1,
+        "trace": [
+          {
+            "f": 10,
+            "x": 113,
+            "y": 111,
+            "scroll": 944,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 20,
+            "x": 113,
+            "y": 151,
+            "scroll": 969,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 30,
+            "x": 113,
+            "y": 176,
+            "scroll": 994,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 40,
+            "x": 113,
+            "y": 184,
+            "scroll": 1019,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 50,
+            "x": 113,
+            "y": 224,
+            "scroll": 1044,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 56,
+            "x": 113,
+            "y": 248,
+            "scroll": 1059,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 57,
+            "x": 113,
+            "y": 252,
+            "scroll": 1061,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 58,
+            "x": 113,
+            "y": 0,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 60,
+            "x": 118,
+            "y": 8,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 70,
+            "x": 143,
+            "y": 48,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 80,
+            "x": 168,
+            "y": 88,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 90,
+            "x": 193,
+            "y": 128,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 100,
+            "x": 218,
+            "y": 168,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 110,
+            "x": 239,
+            "y": 208,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 120,
+            "x": 239,
+            "y": 248,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 121,
+            "x": 239,
+            "y": 252,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 122,
+            "x": 239,
+            "y": 0,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": "fell"
+          },
+          {
+            "f": 130,
+            "x": 239,
+            "y": 32,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 140,
+            "x": 239,
+            "y": 72,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 150,
+            "x": 239,
+            "y": 112,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 160,
+            "x": 239,
+            "y": 152,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 170,
+            "x": 239,
+            "y": 192,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          },
+          {
+            "f": 180,
+            "x": 239,
+            "y": 232,
+            "scroll": 1064,
+            "lives": 2,
+            "reason": ""
+          }
+        ]
+      },
+      "death_match": false
+    }
+  ],
+  "death_check": {
+    "mode": "y_threshold_vs_actual_life",
+    "false_positive_entries": [
+      400,
+      420,
+      440,
+      460,
+      470
+    ],
+    "note": "predicted=fell/respawn but no life loss within probe; moving platforms can carry y past 240 and wrap"
+  },
+  "goal": {
+    "x": 1500,
+    "on_ground_frames": 5,
+    "description": "reach opposite side stable landing, no life loss"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "method": "deterministic FakeEnv; each simulated emulator frame costs 1 ms of virtual monotonic time; no real sleep",
+  "results": [
+    {
+      "macros": false,
+      "budget_s": 0.01,
+      "elapsed_virtual_s": 0.010000000000000002,
+      "env_steps": 10,
+      "reported_elapsed_s": 0.00020769600087078288,
+      "expanded": 10,
+      "events": [
+        {
+          "kind": "fail",
+          "reason": "deadline",
+          "stuck_x": 40,
+          "elapsed": 0.00020105799922021106,
+          "layers": 10
+        }
+      ]
+    },
+    {
+      "macros": true,
+      "budget_s": 0.01,
+      "elapsed_virtual_s": 28.561000000011923,
+      "env_steps": 28561,
+      "reported_elapsed_s": 0.19897264199971687,
+      "expanded": 1093,
+      "events": [
+        {
+          "kind": "macro_none",
+          "layer": 1,
+          "tried": 240,
+          "stuck_x": 40
+        },
+        {
+          "kind": "fail",
+          "reason": "deadline",
+          "stuck_x": 40,
+          "elapsed": 0.19896824599709362,
+          "layers": 1
+        }
+      ]
+    }
+  ]
+}
