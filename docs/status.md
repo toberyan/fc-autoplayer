@@ -1,11 +1,61 @@
 # FC 自动玩家：当前成果与遗留问题
 
+> **2026-11-10 视觉主线（最新）**：FCEUX 同核心视觉示范检索已从开机实时连续通过
+> **32/32 关**，67828 帧 / 1130.468 秒 / 60 FPS，处理 p99 9.179 ms，未加载电影、
+> 未读 RAM、未回档。32 个关卡介绍与完整结局均从画面验收，当前代码测试 **313 passed**。
+> 有 3 次调度超时，满足平均 60 Hz / 处理 p99 一帧以内的软实时口径，未达到硬实时零超时。
+> 方法、限制与复现命令见
+> [画面控制与连续通关](visual-reference-32-2026-11-10.md)。下方“1-4 卡点”描述的是
+> nes-py 的跨模拟器路线迁移，不等于当前 FCEUX 视觉路线的进度。
+
 - 日期：2026-10-25
 - 代码基线：`a45e9a8 feat: add multi-class perception and reusable level runner`
 - 文档基线：`69b0c89 docs: add current status and remaining blockers`
 - 当前工作区：P0 修复（候选过滤、OAM 一致、清关证据、动作过期）尚未提交
 - 目标机器：ThinkBook X G2，Ultra 9 285H，16 核，无独显，Deepin 25
-- 验证：`pytest -q` → **69 passed**
+- 验证：`pytest -q` → **286 passed**
+
+> **2026-11-10 TAS 跟踪路线法（本轮，当前）**：确认对齐后的 TAS 输入可以在
+> nes-py 上**逐帧复现**（`y[j]` 把状态从 `j-1` 推到 `j`；从 1-1 起点 j=195
+> 回放 1744 帧，`(x,y,scroll)` 全程一致）。据此新增
+> `scripts/tas_chain.py`：每关“按 0 等到与 TAS 起点状态对齐 → 逐帧执行 TAS
+> 输入 → 漂移时局部重同步 → 区域切换帧跳过判定 → 清关后独立回放验收”，
+> 并把整轮前缀/关卡号/marker 写进 `data/routes/reference_chain.json`。
+> 已用该法重建 **1-1：1754 帧零死亡清关**（独立回放验证）；1-3 用 TAS 回放生成 1588 帧零死亡清关路线，学生
+> `models/reference_1-3_normal.npz`（512/256，训练 100%）在
+> `scripts/eval_level_model.py` 闭环 1588 帧零死亡、marker=4。
+> 新增 `scripts/build_reference_model.sh`：一行命令完成单关“采集→训练→闭环”。
+> 1-2 的 TAS 回放在 wx≈2656 的侧管口因半像素差异被判进侧管（scroll 归零），
+> 需要靠进度搜索换路径；1-4 尾段（Bowser 桥）实测 TAS 不可复现：教师是
+> **火力马里奥**（`$0756=2`，1-3 变大 + 1-4 内吃火力花），小马里奥必死在
+> Bowser 前。对齐口径已把 `$0756` 纳入状态距离（位置相同但形态不同会被劣后）。
+> 三关（1-1/1-2/1-3）在 60 Hz 内核上连跑 `play_campaign --strict` 实测
+> **5877 帧、生命 2→2、stale=0、skipped=0**，每关 clear，证据
+> `data/eval/campaign-2026-11-10/reference_1-1_1-3_strict.json`。
+> 1-4 的 Bowser 尾段仍是卡点：教师是火力马里奥（1-3 吃蘑菇变大、1-4 内吃
+> 火力花），且升降台相位在亚像素差异下会被放大成 40px，TAS 输入不可复现。
+> 细节与失败模式见 `docs/tas-route-chain-2026-11-10.md`。
+
+> **2026-11-10 教师对齐修正（当前）**：TAS 教师 `(X[i], y[i])` 的状态与动作
+> 错位一帧；按 `X_new[j]=X_old[j+1]`、`y_new[j]=y_old[j]` 重建后，1-1/1-2/1-3
+> 学生对同一 FCEUX 环境零死亡清关（1-1 1744 帧、1-2 2045 帧、1-3 1740 帧，
+> 最远 wx 3266/3267）。1-3 需要 512/256 容量；256/128 会在 wx≈2035 失步。
+> `foot_support` 改用 `$001D` 接地状态为主判据并只检查脚下方；旧 ROM
+> 1-3/1611 假锚点已被新闸门拒绝（entry not certified by hold）。
+> `reference_1-2.json` 的假 `level_clear=true` 已改为 false，回放自报/实测
+> 不一致会显式报错。
+> 1-2 普通路线已用 TAS 状态引导搜索完成：2535 帧零死亡清关、marker=3、
+> end_x=3266，`reference_1-2.json` 已提升为该清关路线。关键修正是加入
+> B(0x02)/A(0x01)/A+B(0x03) 动作、保留进度分支和平台相位多样性。
+> 1-2 普通学生 `reference_1-2_normal.npz` 训练 99.96%；
+> `play_campaign --strict` 实测 4623 帧连续清 1-1+1-2、生命 2→2、
+> stale/skipped=0。1-3 普通链路已加入配置/前缀并用 TAS 1-3 轨迹引导搜索，
+> 能到 wx≈893，但移动升降平台的相位切换处仍停滞，尚未 marker=4。
+> 模型已写入 ROM/后端/帧语义 provenance，bridge 启动前拒绝 ROM 不匹配的
+> 权重。新增 `configs/campaigns/reference_1-1.json`，`play_campaign --strict`
+> 实测 2088 帧清关、stale/skipped=0。
+> 证据：`docs/new-rom-blockers-fixes-2026-11-10.md`、
+> `data/eval/diagnosis-new-rom-2026-11-10/`。
 
 > **2026-11-08 更新**：本地 MLP 策略（`scripts/play_local.py`）已在 60 Hz 内核上
 > 闭环一命通关 1-1：专家轨迹模型 2046 帧、0 掉命；扰动增广模型 2067 帧、0 掉命，
@@ -95,15 +145,36 @@
 >   支撑帧；队列超限后进入 reservoir 重新采样，不再永久丢弃旧相位。
 > 这些修复不等于 1-3 已通关；高柱落脚仍在搜索。
 >
-> **P1 重新认证（本轮）**：旧 1339 锚点按脚底像素支撑未通过；从 1160 重搜
-> 得到新锚点 **wx=1611 / x=239,y=161 / scroll=1372 / support=5**，完整前缀
-> 824 帧：`data/routes/supermario_1-3_lift_1611.json`。从 1611 再向右搜
-> 240 s 无进展（best_wx=1611）；画面显示下一段是左侧/上方移动平台，说明
-> `goal_x=1700` 这个横向目标不成立。已把脚底接触扩展到橙色移动平台，并给
-> 档案增加 `--goal-support`：到达任意“新支撑面”（允许向左/向上）即成功，
-> 不再以 wx 为唯一目标。从 1611 出发用该目标搜 180 s **未找到新支撑面**
-> （best_support=-1）；当前动作集/档案无法从该锚点接到橙色移动平台。下一步
-> 优先人工 1-3 慢速示范或校准平台接触/动作机制，不能把 1611 当已接通。
+> **P1 重新认证（本轮）**：旧 1339 锚点按脚底像素支撑未通过。从 1160 重搜
+> 得到 **1611 / x=239,y=161 / scroll=1372** 的完整前缀（824 帧）；
+> 但“support=5”只是瞬态：12 帧 0 输入保持通过，**180 帧持续支撑失败**
+> （1611 约 f=150 掉命，1160 平台移出脚底）。从 1611 用脚底像素支撑 +
+> `--goal-support`（允许向左/向上）搜 240 s **未找到新支撑面**
+> （best_support=-1）；橙色移动平台可见但当前档案/动作集接不上。
+> 因此 1611 只能标记为短时落脚候选，不是可接续锚点；1-3 仍 partial。
+>
+> **通关材料分析（1-3，2026-11-09）**：TASVideos #3728M 的 1-3 视频仅约
+> 20 s，使用 Koopa Troopa ground clip；其 FM2 的 1-3 输入段在目标 ROM 上
+> 扫描偏移 4650~5200 全部失败（`max_wx` 约 444/1044，未到 marker=4）。
+> 视频可确认升降平台后的正常平台序列，但不能导出目标 ROM 可执行按键。
+> 结论：该 TAS 不能作为本 ROM 的 1-3 教师；仍需普通（非 glitch）目标 ROM
+> 示范，或继续平台接触/动作机制搜索。完整时间线/平台序列/偏移扫描记录见
+> `docs/level-1-3-material-analysis-2026-11-09.md`。
+
+
+> **参考 ROM / TAS 教师（2026-11-09）**：找到并校验匹配 TAS 头的 ROM
+> `data/roms_reference/smb_world.nes`（payload MD5
+> `8e3630186e35d477231bf8fd50e54cdd`）。在 FCEUX 2.6.5 上完整 TAS 67117 帧
+> 到达终点，生命 2→5 只增不减，零死亡。教师数据已导出
+> `data/local_policy/smb_world_tas_teacher.npz`；1-1 学生模型训练准确率
+> 99.94%，但 FCEUX↔Python 闭环在第 661 帧、wx≈157 掉命。改用参考 ROM/nes-py
+> 的普通 1-1 教师（`data/routes/reference_1-1.json`，2088 帧）后，学生
+> `models/reference_1-1_normal.npz` 训练 100%，`play_local --strict` 2088 帧
+> 清关、生命 2→2、stale/skipped=0。说明同环境普通教师可行；TAS 速通路线
+> 不适合直接行为克隆。参考 ROM 1-2 以 1-1 为前缀搜索，`death_mode=lives`
+> 后推进到 x≈1318；marker 档案 best_wx≈2020，仍未 marker=3；参考 ROM
+> 学生覆盖目前只有 1-1。详见
+> `docs/reference-tas-32-level-validation-2026-11-09.md`。
 
 > **2026-11-08 协议/教师层更新**：`send_bits` 默认不再在 `expect_frame_id`
 > 失败后偷偷发送旧动作，stale 必须重观察/重推理；`play_local.py` 新增

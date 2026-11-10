@@ -5,6 +5,10 @@
 目标不是给某个游戏写脚本，而是尽量覆盖本机 ROM 库里的全部游戏。
 设计文档：[`docs/system-design.md`](docs/system-design.md)。
 
+**2026-11-10 画面控制结果**：参考 ROM / FCEUX 上，视觉示范检索策略已从开机实时连续通过
+**32 关**，60 FPS，处理 p99 9.179 ms，未读 RAM、未加载电影、未回档。入口、验收条件和复现命令见
+[`画面控制与连续通关`](docs/visual-reference-32-2026-11-10.md)。
+
 ---
 
 ## 现状（2026-10，代码优先）
@@ -23,6 +27,7 @@
 | 端到端 1-1 | 🟡 双环 900 帧 world x=899、p99 27.5 ms；deaths=2，未正式判定 1/4 |
 | 本地模型实时操作 1-1 | ✅ 2048→256→128 MLP（本地 `.npz`）；60 Hz 内核闭环 **2046 帧、0 掉命、level_clear**；推理 p50 1.0 ms / p99 2.1 ms |
 | 一命求解器 `solver.py` | 🟡 前瞻搜索到 world x=1556、生命未减；probe/plan 绑定后仍为 `no progress`，未通关 |
+| 参考 ROM 整轮通关（2026-11-10） | ✅ FCEUX 视觉检索策略连续 **32/32**，60 FPS、未回档；固定 ROM/示范条件，见 [`视觉验收`](docs/visual-reference-32-2026-11-10.md)。nes-py 路线链仍为 3/32 |
 
 真实代码已不止一个模块：`src/fca/{contracts,accel,config,play,loop}.py` + `kernel/` + `act/` + `perceive/` + `decide/`。
 
