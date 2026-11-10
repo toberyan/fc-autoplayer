@@ -60,6 +60,30 @@ FCEUX 2.6.5 / old PPU / NTSC 上，画面检索策略已从开机连续通过 1-
 
 在仓库根目录执行。当前机器已经保存所需本地运行时和数据；ROM、运行时、模型数据不进入 Git。
 
+### 打开游戏界面并实时自动游玩
+
+```bash
+cd /home/toberyan/workspace/fc-autoplayer
+./scripts/play_reference.sh
+```
+
+脚本自动打开 3 倍大小的 FCEUX 游戏窗口，载入参考 ROM，从开机开始按 Start 并自动游玩，默认按 60 FPS 运行。无需手动打开模拟器或加载电影。`Ctrl+C` 停止并关闭游戏窗口；也可以直接关闭游戏窗口。
+
+正常通关或达到帧数上限后自动退出，在 `runs/visual-日期时间-进程号/` 保存 `result.json` 与 `result.npz`。手动提前停止不生成完整验收结果。启动脚本可从任意目录用绝对路径调用，会自动切到仓库目录。
+
+```bash
+# 无窗口运行；--headless 放在第一个参数位置
+./scripts/play_reference.sh --headless
+# 只演示 20 秒，达到帧数上限后退出；该结果不算通关
+./scripts/play_reference.sh --max-frames 1200
+```
+
+有窗口模式已实测 1200 帧 / 20.000 秒 / 60 FPS，处理 p99 10.845 ms，视觉匹配全程为零距离。它复用同一视觉策略；上文完整 32 关的验收采用无窗口模式。相关视觉测试 15 项通过。
+
+### 底层入口
+
+以下命令默认无窗口；需要界面时加 `--show`（仅 FCEUX 后端支持）：
+
 ```bash
 FCA_GAMES=configs/games_reference.toml PYTHONPATH=src OPENBLAS_NUM_THREADS=1 \
   .venv/bin/python -u scripts/play_screen.py \

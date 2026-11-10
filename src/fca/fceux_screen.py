@@ -40,7 +40,8 @@ os.exit()
 
 
 class FceuxScreenEnv:
-    def __init__(self, rom, *, executable=None, lua_lib=None, offline_movie=None):
+    def __init__(self, rom, *, executable=None, lua_lib=None, offline_movie=None,
+                 visible=False):
         root = Path(__file__).resolve().parents[2]
         executable = executable or os.environ.get(
             "FCA_FCEUX", str(root / ".cache/runtime/fceux/usr/games/fceux"))
@@ -48,6 +49,9 @@ class FceuxScreenEnv:
             "FCA_FCEUX_LUA_LIB", str(root / ".cache/runtime/lua51/usr/lib/x86_64-linux-gnu"))
         if not Path(executable).is_file():
             raise FileNotFoundError(f"FCEUX executable missing: {executable}; set FCA_FCEUX")
+        if visible and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            raise RuntimeError("visible play requires a desktop session (DISPLAY or WAYLAND_DISPLAY)")
+        self.visible = bool(visible)
         self.offline_capture = offline_movie is not None
         self.directory = Path(tempfile.mkdtemp(prefix="fca-screen-"))
         pixels = self.directory / "pixels.fifo"
@@ -59,11 +63,17 @@ class FceuxScreenEnv:
                        f"OFFLINE_CAPTURE={'true' if self.offline_capture else 'false'}\n" + LUA)
         env = dict(os.environ)
         env["LD_LIBRARY_PATH"] = str(lua_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
-        env["SDL_VIDEODRIVER"] = "dummy"
-        env["QT_QPA_PLATFORM"] = "offscreen"
+        if visible:
+            env.pop("SDL_VIDEODRIVER", None)
+            env["QT_QPA_PLATFORM"] = "xcb" if env.get("DISPLAY") else "wayland"
+        else:
+            env["SDL_VIDEODRIVER"] = "dummy"
+            env["QT_QPA_PLATFORM"] = "offscreen"
         command = [str(executable), "--no-config", "1", "--sound", "0", "--pal", "0",
                    "--newppu", "0", "--frameskip", "0", "--loadstate", "10",
                    "--savestate", "10", "--periodicsaves", "0", "--loadlua", str(lua)]
+        if visible:
+            command += ["--xscale", "3", "--yscale", "3"]
         if offline_movie is not None:
             command += ["--playmov", str(Path(offline_movie).resolve())]
         command.append(str(Path(rom).resolve()))

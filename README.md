@@ -9,6 +9,17 @@
 **32 关**，60 FPS，处理 p99 9.179 ms，未读 RAM、未加载电影、未回档。入口、验收条件和复现命令见
 [`画面控制与连续通关`](docs/visual-reference-32-2026-11-10.md)。
 
+当前机器上一键打开游戏窗口并自动游玩（参考版超级马里奥，60 FPS）：
+
+```bash
+cd /home/toberyan/workspace/fc-autoplayer
+./scripts/play_reference.sh
+```
+
+脚本自动启动 FCEUX、载入 ROM、按 Start 并运行已验证的视觉策略；`Ctrl+C` 停止。
+正常结束后，结果与画面/按键记录保存在 `runs/visual-日期时间-进程号/`。
+只需后台计算时用 `./scripts/play_reference.sh --headless`。
+
 ---
 
 ## 现状（2026-10，代码优先）
