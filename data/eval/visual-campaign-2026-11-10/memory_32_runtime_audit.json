@@ -1,0 +1,32 @@
+{
+  "emulator_pid": 3664412,
+  "command": [
+    "/tmp/fceux_portable/usr/games/fceux",
+    "--no-config",
+    "1",
+    "--sound",
+    "0",
+    "--pal",
+    "0",
+    "--newppu",
+    "0",
+    "--frameskip",
+    "0",
+    "--loadstate",
+    "10",
+    "--savestate",
+    "10",
+    "--periodicsaves",
+    "0",
+    "--loadlua",
+    "/tmp/fca-screen-8uk5hisf/screen.lua",
+    "/home/toberyan/workspace/fc-autoplayer/data/roms_reference/smb_world.nes"
+  ],
+  "lua_sha256": "b467607562c155beff5b035d3216ec25a8030992075a825bfa915937c4a6b444",
+  "movie_argument_present": false,
+  "forbidden_lua_apis": [],
+  "automatic_state_load_disabled": true,
+  "automatic_state_save_disabled": true,
+  "rom_path": "/home/toberyan/workspace/fc-autoplayer/data/roms_reference/smb_world.nes",
+  "controller_inputs": "RGB screen only; emulator frame id is not passed to policy"
+}

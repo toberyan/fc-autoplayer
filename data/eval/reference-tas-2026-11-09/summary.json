@@ -1,0 +1,12 @@
+{
+  "rom": "data/roms_reference/smb_world.nes",
+  "rom_payload_md5": "8e3630186e35d477231bf8fd50e54cdd",
+  "emulator": "FCEUX 2.6.5 portable",
+  "movie": "happylee_mars608-smb-warpless.fm2",
+  "frames": 67117,
+  "final_marker": 115,
+  "lives_final": 5,
+  "life_decreases": 0,
+  "events": 42,
+  "note": "TAS warpless full run validates on matching ROM + FCEUX; no life decrease after init"
+}

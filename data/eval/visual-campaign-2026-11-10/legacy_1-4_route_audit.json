@@ -1,0 +1,9 @@
+{
+  "level_clear": false,
+  "life_lost": true,
+  "frames": 1821,
+  "end_x": 40,
+  "max_x": 2242,
+  "measured_marker": 4,
+  "classification": "offline route audit; not part of the screen-only continuous run"
+}

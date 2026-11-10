@@ -1,0 +1,27 @@
+{
+ "source": "data/local_policy/smb_world_tas_teacher.npz",
+ "out": "data/local_policy/smb_world_tas_teacher_aligned.npz",
+ "source_sha256": "a1243656ff8240004d79c59b70e4ecd3dab72af2e75244461502d29e1388a09c",
+ "out_sha256": "469be51f4620ee218d8055d44e4d43965051b83ba6029a4fa596bdf524c39e7e",
+ "rows_before": 67117,
+ "rows_after": 67116,
+ "anchors": [
+  "1-1 clear marker 0->1: old[1944]->old[1945] (0, 1) => new frame 1944",
+  "1-2 start marker 1->2: old[2443]->old[2444] (1, 2) => new frame 2443",
+  "1-2 clear marker 2->3: old[4488]->old[4489] (2, 3) => new frame 4488"
+ ],
+ "subsets": {
+  "1-1": [
+   200,
+   1944
+  ],
+  "1-2": [
+   2443,
+   4488
+  ],
+  "1-3": [
+   4488,
+   6228
+  ]
+ }
+}

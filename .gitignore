@@ -37,6 +37,10 @@ data/yolo*/
 *.mp4
 *.png
 !docs/**/*.png
+# 视觉录屏大样本（每帧像素 + 按键，单文件 >2 MB）：可用 demo 与
+# docs/visual-reference-32-2026-11-10.md 的命令重建，不入库；
+# 同名 .json 摘要与 *审计* 报告保留。
+data/eval/**/memory_*.npz
 
 # 缓存
 .cache/

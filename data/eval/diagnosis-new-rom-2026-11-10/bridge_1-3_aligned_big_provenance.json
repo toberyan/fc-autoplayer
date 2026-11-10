@@ -1,0 +1,1 @@
+{"clear": true, "life_lost": false, "frames": 1740, "max_wx": 3266, "end_wx": 2418, "model": "models/smb_world_1-3_tas_aligned_big.npz", "start_frame": 4488, "stale": 0, "rom_md5": "8e3630186e35d477231bf8fd50e54cdd", "model_rom_md5": "8e3630186e35d477231bf8fd50e54cdd", "provenance": "match", "error": ""}

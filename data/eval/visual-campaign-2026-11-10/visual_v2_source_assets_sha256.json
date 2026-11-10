@@ -1,0 +1,13 @@
+{
+  "src/fca/visual_session.py": "d827ba2c9eaed25d70598cecae4156e421eae8e22e059ce0dcee395576fce74a",
+  "src/fca/visual_memory.py": "4d689e6625b7842d8c2d123cbf860e467ea0edb8b98f61d90cd4b86c7b27f84b",
+  "src/fca/fceux_screen.py": "80150d81ea1b95998f86ad82f1bcbb4d548ff569e59352c6664828ffe325b25c",
+  "src/fca/smb_screen_monitor.py": "e640e51c38df4beecb7465a0619c82dc871111cdefb4034562418f4f46a3a5cf",
+  "scripts/play_screen.py": "bfd25d964cc231b8faa34f39f7f23008621e6a3cb3fbdec61c7c14b7811fc2f9",
+  "scripts/collect_fceux_vision.py": "f92e5751c7383d8f31b6c073ea60a0794862c5b5af99d26737324a70176c9a9c",
+  "scripts/build_visual_assets.py": "7755623fbe94a6d7dae7b9fbb45577b1f5753bb76645ee3a73e1ffa9aa639ecb",
+  "scripts/audit_visual_recording.py": "305ce359936a4ab3e503956fb7e5a9592ca60fce286be7426d5cb4d4d6796f4c",
+  "data/local_policy/reference_fceux_vision_ending.npz": "650ac3466edff7085954795d76efe9a35ec710ed688e3cd663a8d7b12a04b9af",
+  "data/local_policy/reference_fceux_32_events.npz": "39058c50023a3665cde058fcff0b94c95a92abaa3b2e2422f4d9d9cce0523e4a",
+  "data/local_policy/reference_smb_screen_font.npz": "0bea2375c85e521c39ede73afe294cd0202707981e61b5e5ab7a132b00662723"
+}

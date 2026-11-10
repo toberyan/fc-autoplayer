@@ -1,0 +1,158 @@
+[
+  {
+    "start": 200,
+    "mode": "teacher_frame",
+    "clear": true,
+    "life_lost": false,
+    "first_state_difference": null,
+    "first_action_difference": null,
+    "start_matches": [
+      201
+    ],
+    "max_wx": 3267,
+    "frames": 1744,
+    "marker": 1,
+    "lives": 2,
+    "end_wx": 3266
+  },
+  {
+    "start": 200,
+    "mode": "teacher_frame_plus1",
+    "clear": false,
+    "life_lost": true,
+    "first_state_difference": {
+      "step": 17,
+      "frame": 217,
+      "different_bytes": 6,
+      "addresses": [
+        "0x57",
+        "0x400",
+        "0x6fc",
+        "0x700",
+        "0x705",
+        "0x74a"
+      ]
+    },
+    "first_action_difference": {
+      "step": 16,
+      "frame": 216,
+      "actual": 0,
+      "teacher": 128
+    },
+    "start_matches": [
+      201
+    ],
+    "max_wx": 291,
+    "frames": 396,
+    "marker": 0,
+    "lives": 1,
+    "end_wx": 291
+  },
+  {
+    "start": 200,
+    "mode": "model",
+    "clear": false,
+    "life_lost": true,
+    "first_state_difference": {
+      "step": 17,
+      "frame": 217,
+      "different_bytes": 6,
+      "addresses": [
+        "0x57",
+        "0x400",
+        "0x6fc",
+        "0x700",
+        "0x705",
+        "0x74a"
+      ]
+    },
+    "first_action_difference": {
+      "step": 16,
+      "frame": 216,
+      "actual": 0,
+      "teacher": 128
+    },
+    "start_matches": [
+      201
+    ],
+    "max_wx": 157,
+    "frames": 661,
+    "marker": 0,
+    "lives": 1,
+    "end_wx": 157
+  },
+  {
+    "start": 2443,
+    "mode": "teacher_frame",
+    "clear": true,
+    "life_lost": false,
+    "first_state_difference": null,
+    "first_action_difference": null,
+    "start_matches": [
+      2444
+    ],
+    "max_wx": 3266,
+    "frames": 2045,
+    "marker": 3,
+    "lives": 2,
+    "end_wx": 3266
+  },
+  {
+    "start": 2443,
+    "mode": "teacher_frame_plus1",
+    "clear": false,
+    "life_lost": true,
+    "first_state_difference": {
+      "step": 43,
+      "frame": 2486,
+      "different_bytes": 2,
+      "addresses": [
+        "0x6fc",
+        "0x74a"
+      ]
+    },
+    "first_action_difference": {
+      "step": 42,
+      "frame": 2485,
+      "actual": 128,
+      "teacher": 0
+    },
+    "start_matches": [
+      2444
+    ],
+    "max_wx": 173,
+    "frames": 472,
+    "marker": 2,
+    "lives": 1,
+    "end_wx": 127
+  },
+  {
+    "start": 2443,
+    "mode": "model",
+    "clear": false,
+    "life_lost": true,
+    "first_state_difference": {
+      "step": 43,
+      "frame": 2486,
+      "different_bytes": 2,
+      "addresses": [
+        "0x6fc",
+        "0x74a"
+      ]
+    },
+    "first_action_difference": {
+      "step": 42,
+      "frame": 2485,
+      "actual": 128,
+      "teacher": 0
+    },
+    "start_matches": [
+      2444
+    ],
+    "max_wx": 190,
+    "frames": 350,
+    "marker": 2,
+    "lives": 1,
+    "end_wx": 190
+  }
+]

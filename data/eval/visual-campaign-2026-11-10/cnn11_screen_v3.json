@@ -1,0 +1,19 @@
+{
+  "outcome": "death",
+  "frames": 844,
+  "seconds": 14.068,
+  "fps": 59.992,
+  "policy_p99_ms": 6.583,
+  "missed_deadlines": 0,
+  "realtime": true,
+  "ram_reads": 0,
+  "restores": 0,
+  "resets": 1,
+  "started_from_title": true,
+  "gameplay_seen": true,
+  "clear": false,
+  "goal_scope": "1-1; completion is the visible WORLD 1-2 introduction",
+  "model": "models/reference_1-1_vision_cnn.npz",
+  "game": "supermario_reference",
+  "events_file": "data/local_policy/reference_1-1_visual_events.npz"
+}

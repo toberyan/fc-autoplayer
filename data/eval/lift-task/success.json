@@ -1,20 +1,24 @@
 {
   "task": "1-3 lift segment / high pillar",
-  "status": "partial",
-  "certified_anchor": {
-    "wx": 1611,
-    "player": {"x": 239, "y": 161, "foot": 193},
-    "support_frames": 5,
-    "route": "data/routes/supermario_1-3_lift_1611.json",
-    "frames": 824,
-    "segments_from_1160": [[0,1],[131,120],[0,120],[0,8],[0,12]]
+  "status": "blocked",
+  "short_hold": {
+    "frames": 12,
+    "1160": "pass",
+    "1611": "pass"
   },
-  "old_anchor_1339": {
-    "status": "not re-certified",
-    "reason": "old y-stability criterion; foot-pixel support did not certify it"
+  "sustained_hold": {
+    "frames": 180,
+    "1160": "fail (platform moves out / no continuous foot support)",
+    "1611": "fail (falls and loses life at about frame 150)"
   },
-  "next_goal": {"wx": 1700, "platform_top_y": 177,
-                "note": "require foot-pixel support, not y equality"},
+  "connection_search": {
+    "from_wx": 1611,
+    "goal": "new support platform (goal-support)",
+    "budget_s": 240,
+    "result": "no new support; best_support_wx=-1",
+    "note": "orange moving platform is visible left/up but not reachable with current archive/action set"
+  },
+  "old_anchor_1339": "not certified",
   "death_mode": "lives",
-  "note": "1-3 clear not reached; previous airborne crossing remains only exploration evidence"
+  "note": "support=5 frames was transient; it is not a sustained landing and does not connect to the next segment"
 }

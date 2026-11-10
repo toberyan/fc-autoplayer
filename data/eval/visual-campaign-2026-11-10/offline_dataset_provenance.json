@@ -1,0 +1,15 @@
+{
+  "classification": "offline demonstration provenance; not a completion result",
+  "rom_payload_md5": "8e3630186e35d477231bf8fd50e54cdd",
+  "backend": "FCEUX 2.6.5 old PPU NTSC",
+  "dataset": "data/local_policy/reference_fceux_vision_ending.npz",
+  "samples": 68318,
+  "frame_semantics": "F[i] is screen before y[i]; y[i]=FM2[actual_frame_id], followed by 1200 zero input tail frames; initial actual frame ID 0 occurs twice",
+  "runtime_inputs": [
+    "current pixels",
+    "previous visual match"
+  ],
+  "offline_movie_only": "data/demos/reference/happylee_mars608-smb-warpless.fm2",
+  "emulator_sha256": "6ec6ce06a08661a603306a1401b3c5d600ea26669d9583321c44896d510237dc",
+  "movie_sha256": "a9a3403b639cd30bd06d721ebb44449555ac64f979d95b3ce1c77642bc4ba423"
+}

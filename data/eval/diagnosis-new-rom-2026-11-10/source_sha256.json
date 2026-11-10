@@ -1,0 +1,11 @@
+{
+  "data/roms_reference/smb_world.nes": "f61548fdf1670cffefcc4f0b7bdcdd9eaba0c226e3b74f8666071496988248de",
+  "data/local_policy/smb_world_tas_teacher.npz": "a1243656ff8240004d79c59b70e4ecd3dab72af2e75244461502d29e1388a09c",
+  "models/smb_world_1-1_tas.npz": "27b3a98587cfab3dccedd4927628028a3576242cacba2540fc103429846b9b3d",
+  "models/smb_world_1-2_tas.npz": "f8713717e8ba905c83197763c9248a050b5f3bdd7a1679109e77e4a6b9a1e4db",
+  "data/routes/reference_1-2.json": "3ddece8a54dea50a27a7cd4f76c47c51d2036862d33e83b1cd96c4b9da12497e",
+  "scripts/fceux_policy_bridge.py": "8118d9f13b20efea25635bd5b20a268605c5663d320a6470f6dc0dc383b84f91",
+  "scripts/archive_search.py": "5f7b0d51e3531c33a0f3f8d3148fa2b7057c9721ebda9aa8f1076fcfde15d141",
+  "src/fca/platform_phase.py": "81a6699ef220d0b6a373dce41896901e888b8bcbafa3d051002c1a68b24b2a73",
+  "src/fca/search.py": "f52fd34b90494a04b2eb7916adbdfa8a3281563367894b55cb32b5a7138bad7a"
+}

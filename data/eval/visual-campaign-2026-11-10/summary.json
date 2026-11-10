@@ -1,0 +1,19 @@
+{
+  "game": "supermario_reference",
+  "backend": "FCEUX 2.6.5 old PPU",
+  "goal_met_for_reference_rom": true,
+  "clear_levels": 32,
+  "frames": 67828,
+  "fps": 60.0,
+  "seconds": 1130.468,
+  "work_p99_ms": 9.179,
+  "missed_deadlines": 3,
+  "strict_hard_realtime": false,
+  "ram_reads": 0,
+  "restores": 0,
+  "movie_loaded": false,
+  "pixel_audit_passed": true,
+  "source_assets_unchanged_since_run_start": true,
+  "tests_passed": 313,
+  "scope": "fixed reference ROM and demonstration retrieval; recovery from unseen states is unverified"
+}

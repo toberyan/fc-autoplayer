@@ -1,0 +1,13 @@
+{
+  "route": "data/routes/reference_1-2.json",
+  "declared_level_clear": true,
+  "measured_level_clear": false,
+  "frames": 924,
+  "max_wx": 1731,
+  "end_wx": 1730,
+  "marker": 2,
+  "lives": 2,
+  "extra_wait_frames": 240,
+  "after_wait_marker": 2,
+  "after_wait_wx": 1730
+}
