@@ -40,6 +40,9 @@ def _parse(argv):
     ap.add_argument("--out", default="data/local_policy/smb_1-1_expert.npz")
     ap.add_argument("--prefix", default=None,
                     help="先回放的前置 route（例如 1-1 到 1-2）")
+    ap.add_argument("--use-route-prefix", action="store_true",
+                    help="回放 --route 自带的 prefix_segments，并用它自带的 "
+                         "start_marker/start_x/start_y（链式 tas_chain 产物的标准用法）")
     ap.add_argument("--start-marker", type=int, default=-1,
                     help="等关卡号到该值再开始采集")
     ap.add_argument("--start-x", type=int, default=None)
@@ -63,17 +66,39 @@ def main(argv=None) -> int:
         route = json.loads(Path(args.route).read_text())
         if "segments" not in route:
             raise RouteError(f"{args.route} 缺 segments")
-        spec = load_level_entry(args.game, str(route.get("level", "1-1")))
-        prefix_path = args.prefix if args.prefix is not None else spec.get("prefix")
-        start_marker = (args.start_marker if args.start_marker >= 0
-                        else int(spec.get("start_marker", -1)))
-        start_x = args.start_x if args.start_x is not None else spec.get("start_x")
-        start_y = args.start_y if args.start_y is not None else spec.get("start_y")
-        prefix = (json.loads(Path(prefix_path).read_text())
-                  if prefix_path else None)
-        if prefix is not None and "segments" not in prefix:
-            raise RouteError(f"{prefix_path} 缺 segments")
-        if prefix is not None and int(prefix.get("boot_frames", -1)) != boot_frames(profile.boot):
+        level_id = str(route.get("level", "1-1"))
+        try:
+            spec = load_level_entry(args.game, level_id)
+        except (KeyError, OSError) as exc:
+            if not args.use_route_prefix:
+                raise
+            # 新关卡还没写进 games 配置时，route 自带 prefix/起点，足以采集；
+            # 这里显式降级成空 spec，避免“先生成 route 再同步配置”的顺序陷阱。
+            print(f"collect: {level_id} 不在 games 配置里，按 route 自带字段采集"
+                  f"（{exc}）", file=sys.stderr)
+            spec = {}
+        if args.use_route_prefix:
+            prefix = {"segments": route.get("prefix_segments") or []}
+            if args.start_marker >= 0:
+                start_marker = args.start_marker
+            else:
+                start_marker = int(route.get("start_marker", -1))
+            start_x = args.start_x if args.start_x is not None else route.get("start_x")
+            start_y = args.start_y if args.start_y is not None else route.get("start_y")
+            prefix_path = None
+        else:
+            prefix_path = (args.prefix if args.prefix is not None
+                           else spec.get("prefix"))
+            start_marker = (args.start_marker if args.start_marker >= 0
+                            else int(spec.get("start_marker", -1)))
+            start_x = args.start_x if args.start_x is not None else spec.get("start_x")
+            start_y = args.start_y if args.start_y is not None else spec.get("start_y")
+            prefix = (json.loads(Path(prefix_path).read_text())
+                      if prefix_path else None)
+            if prefix is not None and "segments" not in prefix:
+                raise RouteError(f"{prefix_path} 缺 segments")
+        if (not args.use_route_prefix and prefix is not None
+                and int(prefix.get("boot_frames", -1)) != boot_frames(profile.boot)):
             raise RouteError(
                 f"prefix boot_frames={prefix.get('boot_frames')} != {boot_frames(profile.boot)}")
     except (KeyError, OSError, ValueError, RouteError, json.JSONDecodeError) as exc:

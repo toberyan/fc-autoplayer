@@ -1,0 +1,90 @@
+# 每款游戏的最小适配。跨游戏系统不是零配置：启动序列、地面高度、进度指标
+# 都必须显式写下来，否则无法自动开始/评估。
+#
+# supermario 的启动时序实测：reset 后约 60 帧标题才稳定；等待 90 帧再按
+# Start 3 帧；关卡介绍约 180 帧；总计 273 帧进入 1-1。
+
+[supermario_reference]
+name = "Super Mario Bros."
+rom = "data/roms_reference/smb_world.nes"
+mapper = 0
+goal = "flag right"
+level = "1-1"
+lives = 3
+player_desc = "small mario"
+progress = "max_x"
+ground_y = 208
+player_min_height = 24
+player_start = [40.0, 176.0]
+# 仅用于 OAM 跟踪校验：$03AD/$03B8 是 SMB 的玩家屏幕坐标。
+player_x_addr = 0x03AD
+player_y_addr = 0x03B8
+scroll_x_addr = 0x071C
+scroll_page_addr = 0x071A
+lives_addr = 0x075A
+# SMB 当前关卡号；1-1=0、1-2=1。清关必须看到它变化，不能只看 goal_x。
+level_addr = 0x075F
+level_value = 0
+# 1-1 清关必须看到关卡号切到 1（1-2 的编号）。
+target_level = 1
+# 1-1 旗杆约 2984px；2900 只是“进入终点区域”，不是清关证据。
+goal_x = 2900
+# B 是跑步；助跑跳才能过第一个坑/水管。
+advance_bits = "right,b"
+# world x 修正后再试 wall_jump；背景山丘可能误触发，但 B 助跑跳通常无害。
+wall_jump = true
+
+[[supermario_reference.boot]]
+wait = 90
+
+[[supermario_reference.boot]]
+bits = "start"
+frames = 3
+
+[[supermario_reference.boot]]
+wait = 180
+
+# 关卡序列。操作流程复用同一个 controller；goal_x/level 只描述判定。
+# 参考 ROM 的 1-1/1-2 见下；1-3 待 1-2 正常路线清关后按同一格式补入。
+# 旧 `supermario.levels` 块不属于本文件的 game 键，已删除，避免误读旧 ROM 进度。
+
+[[supermario_reference.levels]]
+id = "1-1"
+level = "1-1"
+death_mode = "lives"
+goal = "flag right"
+level_addr = 0x075F
+expected_level = 0
+target_level = 1
+start_marker = 0
+start_x = 40
+start_y = 176
+actions = ["0x00", "0x01", "0x02", "0x03", "0x80", "0x82", "0x81", "0x83", "0x40", "0x42", "0x41", "0x43", "0x20", "0xA0", "0x60"]
+
+[[supermario_reference.levels]]
+id = "1-2"
+level = "1-2"
+death_mode = "lives"
+goal = "flag right"
+level_addr = 0x075F
+expected_level = 2
+target_level = 3
+start_marker = 2
+start_x = 40
+start_y = 176
+prefix = "data/routes/reference_1-1.json"
+actions = ["0x00", "0x01", "0x02", "0x03", "0x80", "0x82", "0x81", "0x83", "0x40", "0x42", "0x41", "0x43", "0x20", "0xA0", "0x60"]
+
+[[supermario_reference.levels]]
+id = "1-3"
+level = "1-3"
+death_mode = "lives"
+goal = "flag right"
+level_addr = 0x075F
+expected_level = 3
+target_level = 4
+start_marker = 3
+start_x = 36
+start_y = 0
+prefix = "data/routes/reference_1-2.json"
+actions = ["0x00", "0x01", "0x02", "0x03", "0x80", "0x82", "0x81", "0x83", "0x40", "0x42", "0x41", "0x43", "0x20", "0xA0", "0x60"]

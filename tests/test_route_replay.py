@@ -201,7 +201,7 @@ def test_replay_clears_level():
     assert report.life_lost is False
     assert json.loads(report.line()) == {
         "level_clear": True, "life_lost": False, "frames": 6,
-        "end_x": 50, "max_x": report.max_x,
+        "end_x": 54, "max_x": report.max_x,
     }
 
 
@@ -212,8 +212,34 @@ def test_replay_detects_missing_clear():
     assert report.level_clear is False
 
 
+def test_declared_clear_true_cannot_override_measured_false():
+    """route 自报 level_clear=true 只是历史字段；清关以 marker 实测为准。"""
+    env = FakeEnv(_script(clear_at=20))
+    route = _route(segments=[[0x82, 6]], total_frames=6)
+    assert route["level_clear"] is True
+    report = replay_route(env, route, BOOT, do_reset=False, target_level=1)
+    assert report.level_clear is False
+
+
 def test_replay_detects_life_lost():
     env = FakeEnv(_script(clear_at=6, lives_from=4))
+    report = replay_route(env, _route(segments=[[0x82, 6]], total_frames=6),
+                          BOOT, do_reset=False, target_level=1)
+    assert report.life_lost is True
+
+
+def test_replay_reports_actual_end_position_instead_of_route_metadata():
+    env = FakeEnv(_script())
+    report = replay_route(env, _route(segments=[[0x82, 6]], total_frames=6,
+                                      end_x=9999), BOOT, do_reset=False, target_level=1)
+    assert report.end_x == 54
+
+
+def test_replay_latches_death_after_bonus_life_even_if_final_lives_equal_start():
+    script = _script()
+    script[4]["lives"] = 3
+    script[5]["lives"] = 3
+    env = FakeEnv(script)
     report = replay_route(env, _route(segments=[[0x82, 6]], total_frames=6),
                           BOOT, do_reset=False, target_level=1)
     assert report.life_lost is True

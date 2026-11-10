@@ -82,6 +82,24 @@ def test_action_history_changes_prediction(tmp_path):
     assert policy.predict(ram, prev_bits=0x02) == 0
 
 
+def test_model_rom_provenance(tmp_path):
+    """模型声明 ROM 时必须拒绝换 ROM 混用；老模型保持 unverified 兼容。"""
+    plain = _model(tmp_path)
+    assert LocalPolicy(plain).check_rom("abc") == "unverified"
+
+    z = np.load(plain, allow_pickle=False)
+    payload = {k: z[k] for k in z.files}
+    payload["rom_md5"] = np.asarray("8e3630186e35d477231bf8fd50e54cdd")
+    payload["backend"] = np.asarray("FCEUX")
+    tagged = tmp_path / "tagged.npz"
+    np.savez(tagged, **payload)
+    policy = LocalPolicy(tagged)
+    assert policy.check_rom("8E3630186E35D477231BF8FD50E54CDD") == "match"
+    assert policy.info()["rom_md5"] == "8e3630186e35d477231bf8fd50e54cdd"
+    with pytest.raises(LocalPolicyError):
+        policy.check_rom("0" * 32)
+
+
 def test_bad_layer_shape(tmp_path):
     p = tmp_path / "m.npz"
     np.savez(p, classes=np.asarray([0, 1], dtype=np.int64),

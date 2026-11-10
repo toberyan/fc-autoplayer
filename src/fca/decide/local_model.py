@@ -106,6 +106,15 @@ class LocalPolicy:
         else:
             self._load_mlp(data, p)
         self.path = p
+        # 可选 provenance：训练时写入 ROM payload md5 / 后端 / 帧语义。
+        # 老模型没有这些字段，加载仍兼容，但 check_rom() 会返回 "unverified"。
+        self.rom_md5 = (str(np.asarray(data["rom_md5"]).reshape(-1)[0]).strip().lower()
+                        if "rom_md5" in data else "")
+        self.backend = (str(np.asarray(data["backend"]).reshape(-1)[0])
+                        if "backend" in data else "")
+        self.frame_semantics = (
+            str(np.asarray(data["frame_semantics"]).reshape(-1)[0])
+            if "frame_semantics" in data else "")
         # 两种输入契约：RAM（2048/2056）与画面特征（frame_hw × stack [+ 动作 one-hot]）。
         self.visual = self.frame_hw is not None
         if self.visual:
@@ -254,6 +263,24 @@ class LocalPolicy:
             return int(self.classes[1] if p1 >= 0.5 else self.classes[0])
         return int(self.classes[int(np.argmax(logits))])
 
+    def check_rom(self, expected_md5: str) -> str:
+        """校验模型声明的 ROM payload md5。
+
+        返回 ``"match"`` 或 ``"unverified"``（模型未声明 ROM）；声明了但当前
+        ROM 不同则抛 ``LocalPolicyError``，防止旧权重静默跑在新 ROM 上。
+        """
+        expected = str(expected_md5).strip().lower()
+        if not expected:
+            raise LocalPolicyError("当前 ROM md5 为空，无法校验模型 provenance")
+        if not self.rom_md5:
+            return "unverified"
+        if self.rom_md5 != expected:
+            raise LocalPolicyError(
+                f"模型 ROM md5 {self.rom_md5} != 当前 ROM {expected}；"
+                "拒绝把旧权重用在新 ROM 上"
+            )
+        return "match"
+
     def info(self) -> dict:
         if self.arch == "cnn":
             layers = ([int(w.shape[1]) for w, _ in self.conv_layers]
@@ -267,4 +294,7 @@ class LocalPolicy:
                 "modality": "visual" if self.visual else "ram",
                 "frame_hw": self.frame_hw, "stack": int(self.stack),
                 "uses_action_history": bool(self.uses_action_history),
-                "classes": [int(c) for c in self.classes]}
+                "classes": [int(c) for c in self.classes],
+                "rom_md5": self.rom_md5,
+                "backend": self.backend,
+                "frame_semantics": self.frame_semantics}

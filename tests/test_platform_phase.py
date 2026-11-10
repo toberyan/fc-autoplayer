@@ -79,3 +79,53 @@ def test_foot_support_accepts_orange_moving_platform():
     frame[208:214, 40:80, 2] = 10
     assert foot_support(frame, 48, 176) is True
     assert support_id(frame, 48, 176, 1000)[0] == "orange"
+
+
+def _blank_frame() -> np.ndarray:
+    frame = np.zeros((240, 256, 3), dtype=np.uint8)
+    frame[:, :] = (104, 136, 252)          # SMB 天空蓝
+    return frame
+
+
+def test_foot_support_ignores_own_pixels_above_foot():
+    """马里奥自己的橙色/棕色像素在脚上方，不能算平台。"""
+    from fca.platform_phase import foot_support
+    frame = _blank_frame()
+    # 1-2 f698 假支撑的实际形态：脚底 155，橙色角色像素在 153-154。
+    frame[148:155, 168:184] = (248, 56, 0)
+    assert foot_support(frame, 168, 123) is False
+
+
+def test_foot_support_rejects_green_hill_inside_platform_band():
+    """连续绿色山丘没有顶面边界，不是可站立平台。"""
+    from fca.platform_phase import foot_support
+    frame = _blank_frame()
+    frame[150:170, 160:192] = (184, 248, 24)
+    assert foot_support(frame, 168, 123) is False
+
+
+def test_foot_support_requires_platform_body_below_top():
+    """只有一行颜色、下一行是空的，不算平台。"""
+    from fca.platform_phase import foot_support
+    frame = _blank_frame()
+    frame[155, 160:192] = (240, 208, 176)
+    assert foot_support(frame, 168, 123) is False
+
+
+def test_foot_support_grounded_flag_is_authoritative():
+    """模拟器 $001D 接地状态优先于像素；空中不再被自身像素欺骗。"""
+    from fca.platform_phase import foot_support
+    frame = _blank_frame()
+    frame[200:206, 40:80] = (240, 208, 176)
+    assert foot_support(frame, 48, 176, grounded=True) is True
+    assert foot_support(frame, 48, 176, grounded=False) is False
+    assert foot_support(_blank_frame(), 48, 176, grounded=True) is True
+
+
+def test_support_id_airborne_is_none_and_identity_is_3_tuple():
+    from fca.platform_phase import support_id
+    frame = _blank_frame()
+    frame[208:214, 40:80] = (240, 208, 176)
+    assert support_id(frame, 48, 176, 1000, grounded=False) == ("none", -1, -1)
+    sid = support_id(frame, 48, 176, 1000, grounded=True)
+    assert len(sid) == 3 and sid[0] == "tan"

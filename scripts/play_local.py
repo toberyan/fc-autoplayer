@@ -125,7 +125,7 @@ def main(argv=None) -> int:
                       file=sys.stderr)
         else:
             boot_frame = boot_paused(k, profile)
-            boot_pkt = k.latest_frame(timeout=2.0)
+            boot_pkt = k.latest_frame(timeout=2.0, new_only=False)
             if boot_pkt.frame_id != boot_frame:
                 print(f"play_local: boot 帧不一致 {boot_pkt.frame_id} != {boot_frame}",
                       file=sys.stderr)

@@ -1,0 +1,13 @@
+{
+  "game": "supermario_reference",
+  "levels": [
+    {
+      "id": "1-1",
+      "model": "models/reference_1-1_normal.npz",
+      "target_level": 1,
+      "start_marker": 0,
+      "start_x": 40,
+      "start_y": 176
+    }
+  ]
+}

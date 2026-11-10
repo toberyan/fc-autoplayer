@@ -42,6 +42,12 @@ def _parse(argv):
                     help="输入追加上一帧实际按键的 8 bit（2056 维）")
     ap.add_argument("--allow-derived-history", action="store_true",
                     help="旧数据缺 prev_action 时允许按上一行标签推导（会丢轨迹边界）")
+    ap.add_argument("--rom-md5", default="",
+                    help="可选：训练数据对应的 ROM payload md5（写入模型 provenance）")
+    ap.add_argument("--backend", default="",
+                    help="可选：模拟器/后端标识（如 FCEUX 2.6.5 / nes-py）")
+    ap.add_argument("--frame-semantics", default="",
+                    help="可选：帧语义（如 state frame f + action applied on f）")
     ap.add_argument("--verbose", action="store_true")
     return ap.parse_args(argv)
 
@@ -177,6 +183,12 @@ def main(argv=None) -> int:
         "n_samples": np.asarray([len(y)], dtype=np.int64),
         "n_query": np.asarray([n_query], dtype=np.int64),
     }
+    if args.rom_md5:
+        payload["rom_md5"] = np.asarray(str(args.rom_md5).strip().lower())
+    if args.backend:
+        payload["backend"] = np.asarray(str(args.backend))
+    if args.frame_semantics:
+        payload["frame_semantics"] = np.asarray(str(args.frame_semantics))
     for i, (w, b) in enumerate(zip(clf.coefs_, clf.intercepts_)):
         payload[f"w{i}"] = np.asarray(w, dtype=np.float32)
         payload[f"b{i}"] = np.asarray(b, dtype=np.float32)

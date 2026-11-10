@@ -40,6 +40,7 @@ def main(argv=None) -> int:
                     help="播放前插入的零输入帧，用于对齐 FCEUX 开机时序")
     ap.add_argument("--every", type=int, default=300)
     ap.add_argument("--report", default=None)
+    ap.add_argument("--rom", default=None, help="覆盖 ROM（匹配 TAS 的参考 ROM）")
     args = ap.parse_args(argv)
     profile = load_profile(args.game)
     inputs = parse_fm2(args.fm2)
@@ -50,7 +51,8 @@ def main(argv=None) -> int:
     print(f"tas: inputs={len(inputs)} replay={total}", flush=True)
     from nes_py.nes_env import NESEnv
 
-    env = NESEnv(os.path.expanduser(profile.rom), render_mode="rgb_array")
+    rom = os.path.expanduser(args.rom or profile.rom)
+    env = NESEnv(rom, render_mode="rgb_array")
     addrs = [X_ADDR, Y_ADDR, SCROLL_X_ADDR, SCROLL_PAGE_ADDR, LIVES_ADDR,
              LEVEL_ADDR, LEVEL_ADDR + 1]
     events = []

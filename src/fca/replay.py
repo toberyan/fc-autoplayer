@@ -117,7 +117,7 @@ def replay_route(
     * ``do_reset=False`` 时不调 ``env.reset()``（给 FakeEnv 用：它只有游标，没有 reset）。
 
     ``level_clear`` 用 ``fca.route.level_marker_matches`` 判（唯一口径）；
-    ``life_lost`` = 末帧 ``$075A`` < route 的 ``lives_start``。
+    ``life_lost`` 锁存逐帧生命下降，包括先加命再掉命。
     """
     addrs = [X_ADDR, Y_ADDR, SCROLL_X_ADDR, SCROLL_PAGE_ADDR, LIVES_ADDR, LEVEL_ADDR,
              LEVEL_ADDR + 1]
@@ -163,12 +163,17 @@ def replay_route(
 
     frame_id = 0
     max_x = 0
-    world = 0
+    world = int(rv[0]) + int(rv[2]) + 256 * int(rv[3])
+    previous_lives = lives_start
+    life_lost = False
     for seg in route["segments"]:
         bits = int(seg[0]) & 0xFF
         for _ in range(int(seg[1])):
             obs, _reward, _terminated, _truncated, _info = env.step(bits)
             rv = env.ram_values(addrs)
+            actual_lives = int(rv[4])
+            life_lost |= actual_lives < previous_lives
+            previous_lives = actual_lives
             x = int(rv[0])
             y = int(rv[1])
             world = x + int(rv[2]) + 256 * int(rv[3])
@@ -187,9 +192,9 @@ def replay_route(
     lives_final = int(rv[4])
     return ReplayReport(
         level_clear=level_marker_matches(level_id_end, target_level, start_marker),
-        life_lost=lives_final < route_lives_start,
+        life_lost=life_lost or lives_final < route_lives_start,
         frames=frame_id,
-        end_x=int(route["end_x"]),
+        end_x=int(world),
         max_x=int(max_x),
         level_id_end=int(level_id_end),
     )
@@ -284,6 +289,14 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"replay: 回放 {report.frames} 帧 != route total_frames "
             f"{route['total_frames']}",
+            file=sys.stderr,
+        )
+    # route 的 level_clear 只是历史自报值；清关必须由本次回放的 marker 变化决定。
+    # 自报 true 而实测 false 时显式报错，防止“局部到达 goal_x”被当成整关完成。
+    if bool(route["level_clear"]) != bool(report.level_clear):
+        print(
+            f"replay: route 自报 level_clear={str(bool(route['level_clear'])).lower()}"
+            f" 与实测 {str(bool(report.level_clear)).lower()} 不符；以实测为准",
             file=sys.stderr,
         )
 
